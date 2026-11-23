@@ -1,10 +1,12 @@
-import { useRef } from "react";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import React, { useRef } from "react";
 import {
   ActivityIndicator,
   Animated,
   Pressable,
   StyleSheet,
   Text,
+  View,
   type ViewStyle,
 } from "react-native";
 import {
@@ -20,6 +22,8 @@ interface ButtonProps {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
+  variant?: "primary" | "danger" | "secondary";
+  icon?: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
   style?: ViewStyle;
 }
 
@@ -28,6 +32,8 @@ export function Button({
   onPress,
   loading = false,
   disabled = false,
+  variant = "primary",
+  icon,
   style,
 }: ButtonProps) {
   const isDisabled = disabled || loading;
@@ -47,9 +53,23 @@ export function Button({
       toValue: 1,
       useNativeDriver: true,
       speed: 40,
-      bounciness: 8, // Efeito pulinho elástico característico dos anos 90
+      bounciness: 8,
     }).start();
   }
+
+  const backgroundColor =
+    variant === "danger"
+      ? colors.accent.default
+      : variant === "secondary"
+        ? colors.surface
+        : colors.primary.default;
+
+  const pressedColor =
+    variant === "danger"
+      ? colors.accent.pressed
+      : variant === "secondary"
+        ? colors.surfaceAlt
+        : colors.primary.pressed;
 
   return (
     <Animated.View
@@ -62,14 +82,24 @@ export function Button({
         disabled={isDisabled}
         style={({ pressed }) => [
           styles.button,
-          pressed && styles.buttonPressed,
+          { backgroundColor: pressed ? pressedColor : backgroundColor },
           isDisabled && styles.disabled,
         ]}
       >
         {loading ? (
           <ActivityIndicator color={colors.text.primary} size="small" />
         ) : (
-          <Text style={styles.text}>{title}</Text>
+          <View style={styles.contentRow}>
+            {icon && (
+              <MaterialCommunityIcons
+                name={icon}
+                size={20}
+                color={colors.text.primary}
+                style={styles.icon}
+              />
+            )}
+            <Text style={styles.text}>{title}</Text>
+          </View>
         )}
       </Pressable>
     </Animated.View>
@@ -84,16 +114,20 @@ const styles = StyleSheet.create({
   },
   button: {
     minHeight: touchTargets.button,
-    backgroundColor: colors.primary.default,
     borderRadius: radii.full,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.borderRetro,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
   },
-  buttonPressed: {
-    backgroundColor: colors.primary.pressed,
+  contentRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  icon: {
+    marginRight: 8,
   },
   text: {
     ...typography.scale.button,

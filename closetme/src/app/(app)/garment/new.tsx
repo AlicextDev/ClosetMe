@@ -1,39 +1,44 @@
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { CATEGORIES, COLORS, SEASONS, STYLES } from "@/constants";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { identifyGarmentFromImage } from "@/features/wardrobe/services/garmentAiService";
+import { createGarment } from "@/features/wardrobe/services/garmentService";
+import {
+  pickImageFromGallery,
+  processGarmentImage,
+  takePhotoWithCamera,
+} from "@/features/wardrobe/services/imageService";
+import {
+  colors,
+  radii,
+  retroShadow,
+  spacing,
+  touchTargets,
+  typography,
+} from "@/theme";
+import type {
+  GarmentCategory,
+  GarmentColor,
+  GarmentSeason,
+  GarmentStyle,
+} from "@/types";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-    Alert,
-    Image,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
-import { Button } from "../../../components/ui/Button";
-import { Input } from "../../../components/ui/Input";
-import { CATEGORIES, COLORS, SEASONS, STYLES } from "../../../constants";
-import { useAuth } from "../../../features/auth/hooks/useAuth";
-import { createGarment } from "../../../features/wardrobe/services/garmentService";
-import {
-    pickImageFromGallery,
-    takePhotoWithCamera,
-} from "../../../features/wardrobe/services/imageService";
-import {
-    colors,
-    radii,
-    spacing,
-    touchTargets,
-    typography,
-} from "../../../theme";
-import type {
-    GarmentCategory,
-    GarmentColor,
-    GarmentSeason,
-    GarmentStyle,
-} from "../../../types";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function NewGarmentScreen() {
   const { user } = useAuth();
@@ -43,16 +48,38 @@ export default function NewGarmentScreen() {
   const [color, setColor] = useState<GarmentColor | null>(null);
   const [selectedStyles, setSelectedStyles] = useState<GarmentStyle[]>([]);
   const [season, setSeason] = useState<GarmentSeason | null>(null);
+  const [processingPhoto, setProcessingPhoto] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  async function handleRawImage(rawUri: string) {
+    try {
+      setProcessingPhoto(true);
+      const processedUri = await processGarmentImage(rawUri);
+      setPhotoUri(processedUri);
+
+      const detected = await identifyGarmentFromImage(processedUri);
+      if (detected) {
+        if (!name.trim()) setName(detected.name);
+        setCategory(detected.category);
+        setColor(detected.color);
+        if (detected.styles?.length > 0) setSelectedStyles(detected.styles);
+        setSeason(detected.season);
+      }
+    } catch {
+      setPhotoUri(rawUri);
+    } finally {
+      setProcessingPhoto(false);
+    }
+  }
 
   async function handlePickImage() {
     const uri = await pickImageFromGallery();
-    if (uri) setPhotoUri(uri);
+    if (uri) await handleRawImage(uri);
   }
 
   async function handleTakePhoto() {
     const uri = await takePhotoWithCamera();
-    if (uri) setPhotoUri(uri);
+    if (uri) await handleRawImage(uri);
   }
 
   function toggleStyle(s: GarmentStyle) {
@@ -95,10 +122,11 @@ export default function NewGarmentScreen() {
       });
 
       router.back();
-    } catch {
+    } catch (err: any) {
+      console.warn("[ClosetMe] Erro ao salvar peça no Firestore:", err);
       Alert.alert(
         "Erro ao salvar",
-        "Não foi possível salvar a peça. Tente novamente.",
+        err?.message || "Não foi possível salvar a peça. Tente novamente.",
       );
     } finally {
       setLoading(false);
@@ -106,194 +134,218 @@ export default function NewGarmentScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.keyboardContainer}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+    <SafeAreaView style={styles.outerContainer} edges={["top"]}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {/* Cabeçalho do Modal */}
-        <View style={styles.header}>
-          <Pressable
-            hitSlop={12}
-            onPress={() => router.back()}
-            style={styles.closeButton}
-          >
-            <Feather name="x" size={24} color={colors.text.primary} />
-          </Pressable>
-          <Text style={styles.headerTitle}>Nova peça</Text>
-          <View style={{ width: 40 }} />
-        </View>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.header}>
+            <Pressable
+              hitSlop={12}
+              onPress={() => router.back()}
+              style={styles.closeButton}
+            >
+              <Feather name="x" size={22} color={colors.text.primary} />
+            </Pressable>
+            <Text style={styles.headerTitle}>Nova peça</Text>
+            <View style={{ width: 42 }} />
+          </View>
 
-        {/* Área de Foto */}
-        <View style={styles.photoBox}>
-          {photoUri ? (
-            <View style={styles.previewContainer}>
-              <Image source={{ uri: photoUri }} style={styles.photoPreview} />
-              <Pressable
-                onPress={() => setPhotoUri(null)}
-                style={styles.removePhotoButton}
-              >
-                <Feather
-                  name="trash-2"
-                  size={18}
-                  color={colors.semantic.error.text}
-                />
-              </Pressable>
-            </View>
-          ) : (
-            <View style={styles.photoPlaceholder}>
-              <MaterialCommunityIcons
-                name="camera-outline"
-                size={36}
-                color={colors.primary.default}
-              />
-              <Text style={styles.photoInstructions}>
-                Adicione uma foto da peça
-              </Text>
-              <View style={styles.photoButtonsRow}>
+          <View style={styles.photoBox}>
+            {processingPhoto ? (
+              <View style={styles.photoPlaceholder}>
+                <ActivityIndicator size="large" color={colors.text.primary} />
+                <Text style={styles.processingText}>
+                  Preparando foto e identificando peça...
+                </Text>
+              </View>
+            ) : photoUri ? (
+              <View style={styles.previewContainer}>
+                <Image source={{ uri: photoUri }} style={styles.photoPreview} />
                 <Pressable
-                  onPress={handleTakePhoto}
-                  style={styles.photoActionBtn}
+                  onPress={() => setPhotoUri(null)}
+                  style={styles.removePhotoButton}
                 >
                   <Feather
-                    name="camera"
-                    size={16}
-                    color={colors.text.primary}
+                    name="trash-2"
+                    size={18}
+                    color={colors.semantic.error.text}
                   />
-                  <Text style={styles.photoActionText}>Câmera</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handlePickImage}
-                  style={styles.photoActionBtn}
-                >
-                  <Feather name="image" size={16} color={colors.text.primary} />
-                  <Text style={styles.photoActionText}>Galeria</Text>
                 </Pressable>
               </View>
-            </View>
-          )}
-        </View>
-
-        {/* Nome da Peça */}
-        <Input
-          label="Nome da peça"
-          placeholder="Ex.: Camiseta básica"
-          value={name}
-          onChangeText={setName}
-        />
-
-        {/* Categoria */}
-        <Text style={styles.sectionLabel}>Categoria</Text>
-        <View style={styles.chipsRow}>
-          {CATEGORIES.map((cat) => {
-            const isSelected = category === cat.id;
-            return (
-              <Pressable
-                key={cat.id}
-                onPress={() => setCategory(cat.id)}
-                style={[styles.chip, isSelected && styles.chipActive]}
-              >
-                <Text
-                  style={[styles.chipText, isSelected && styles.chipTextActive]}
-                >
-                  {cat.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {/* Cor */}
-        <Text style={styles.sectionLabel}>Cor</Text>
-        <View style={styles.chipsRow}>
-          {COLORS.map((c) => {
-            const isSelected = color === c.id;
-            return (
-              <Pressable
-                key={c.id}
-                onPress={() => setColor(c.id)}
-                style={[styles.colorChip, isSelected && styles.chipActive]}
-              >
-                <View
-                  style={[styles.colorCircle, { backgroundColor: c.hex }]}
+            ) : (
+              <View style={styles.photoPlaceholder}>
+                <MaterialCommunityIcons
+                  name="camera-outline"
+                  size={36}
+                  color={colors.text.primary}
                 />
-                <Text
-                  style={[styles.chipText, isSelected && styles.chipTextActive]}
-                >
-                  {c.label}
+                <Text style={styles.photoInstructions}>
+                  Adicione uma foto da peça
                 </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+                <View style={styles.photoButtonsRow}>
+                  <Pressable
+                    onPress={handleTakePhoto}
+                    style={styles.photoActionBtn}
+                  >
+                    <Feather
+                      name="camera"
+                      size={16}
+                      color={colors.text.primary}
+                    />
+                    <Text style={styles.photoActionText}>Câmera</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handlePickImage}
+                    style={styles.photoActionBtn}
+                  >
+                    <Feather
+                      name="image"
+                      size={16}
+                      color={colors.text.primary}
+                    />
+                    <Text style={styles.photoActionText}>Galeria</Text>
+                  </Pressable>
+                </View>
+              </View>
+            )}
+          </View>
 
-        {/* Estilo (múltiplo) */}
-        <Text style={styles.sectionLabel}>Estilo</Text>
-        <Text style={styles.sectionHelp}>Pode escolher mais de um.</Text>
-        <View style={styles.chipsRow}>
-          {STYLES.map((st) => {
-            const isSelected = selectedStyles.includes(st.id);
-            return (
-              <Pressable
-                key={st.id}
-                onPress={() => toggleStyle(st.id)}
-                style={[styles.chip, isSelected && styles.chipActive]}
-              >
-                <Text
-                  style={[styles.chipText, isSelected && styles.chipTextActive]}
+          <Input
+            label="Nome da peça"
+            placeholder="Ex.: Camiseta básica"
+            value={name}
+            onChangeText={setName}
+          />
+
+          <Text style={styles.sectionLabel}>Categoria</Text>
+          <View style={styles.chipsRow}>
+            {CATEGORIES.map((cat) => {
+              const isSelected = category === cat.id;
+              return (
+                <Pressable
+                  key={cat.id}
+                  onPress={() => setCategory(cat.id)}
+                  style={[styles.chip, isSelected && styles.chipActive]}
                 >
-                  {st.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+                  <Text
+                    style={[
+                      styles.chipText,
+                      isSelected && styles.chipTextActive,
+                    ]}
+                  >
+                    {cat.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
 
-        {/* Estação */}
-        <Text style={styles.sectionLabel}>Estação</Text>
-        <View style={styles.chipsRow}>
-          {SEASONS.map((se) => {
-            const isSelected = season === se.id;
-            return (
-              <Pressable
-                key={se.id}
-                onPress={() => setSeason(se.id)}
-                style={[styles.chip, isSelected && styles.chipActive]}
-              >
-                <Text
-                  style={[styles.chipText, isSelected && styles.chipTextActive]}
+          <Text style={styles.sectionLabel}>Cor</Text>
+          <View style={styles.chipsRow}>
+            {COLORS.map((c) => {
+              const isSelected = color === c.id;
+              return (
+                <Pressable
+                  key={c.id}
+                  onPress={() => setColor(c.id)}
+                  style={[styles.colorChip, isSelected && styles.chipActive]}
                 >
-                  {se.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+                  <View
+                    style={[styles.colorCircle, { backgroundColor: c.hex }]}
+                  />
+                  <Text
+                    style={[
+                      styles.chipText,
+                      isSelected && styles.chipTextActive,
+                    ]}
+                  >
+                    {c.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
 
-        {/* Botão Salvar */}
-        <Button
-          title="Salvar peça"
-          onPress={handleSave}
-          loading={loading}
-          style={styles.saveButton}
-        />
-      </ScrollView>
-    </KeyboardAvoidingView>
+          <Text style={styles.sectionLabel}>Estilo</Text>
+          <Text style={styles.sectionHelp}>Pode escolher mais de um.</Text>
+          <View style={styles.chipsRow}>
+            {STYLES.map((st) => {
+              const isSelected = selectedStyles.includes(st.id);
+              return (
+                <Pressable
+                  key={st.id}
+                  onPress={() => toggleStyle(st.id)}
+                  style={[styles.chip, isSelected && styles.chipActive]}
+                >
+                  <Text
+                    style={[
+                      styles.chipText,
+                      isSelected && styles.chipTextActive,
+                    ]}
+                  >
+                    {st.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Text style={styles.sectionLabel}>Estação</Text>
+          <View style={styles.chipsRow}>
+            {SEASONS.map((se) => {
+              const isSelected = season === se.id;
+              return (
+                <Pressable
+                  key={se.id}
+                  onPress={() => setSeason(se.id)}
+                  style={[styles.chip, isSelected && styles.chipActive]}
+                >
+                  <Text
+                    style={[
+                      styles.chipText,
+                      isSelected && styles.chipTextActive,
+                    ]}
+                  >
+                    {se.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Button
+            title="Salvar peça"
+            onPress={handleSave}
+            loading={loading}
+            disabled={processingPhoto}
+            style={styles.saveButton}
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  keyboardContainer: {
+  outerContainer: {
     flex: 1,
     backgroundColor: colors.background,
+    alignItems: "center",
+  },
+  container: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 500,
   },
   scrollContent: {
     paddingHorizontal: spacing.screenPadding,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.huge,
   },
   header: {
@@ -303,14 +355,15 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   closeButton: {
-    width: 40,
-    height: 40,
+    width: touchTargets.chip,
+    height: touchTargets.chip,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 2,
+    borderColor: colors.borderRetro,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: colors.surface,
+    ...retroShadow.soft,
   },
   headerTitle: {
     ...typography.scale.title2,
@@ -319,11 +372,11 @@ const styles = StyleSheet.create({
   photoBox: {
     width: "100%",
     minHeight: 180,
-    borderRadius: radii.xl,
-    borderWidth: 1.5,
-    borderColor: colors.line,
+    borderRadius: radii.card,
+    borderWidth: 2,
+    borderColor: colors.borderRetro,
     borderStyle: "dashed",
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: colors.surface,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: spacing.xl,
@@ -332,6 +385,12 @@ const styles = StyleSheet.create({
   photoPlaceholder: {
     alignItems: "center",
     padding: spacing.lg,
+  },
+  processingText: {
+    ...typography.scale.small,
+    color: colors.text.secondary,
+    marginTop: spacing.md,
+    textAlign: "center",
   },
   photoInstructions: {
     ...typography.scale.button,
@@ -347,12 +406,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.primary.default,
     paddingHorizontal: spacing.lg,
     height: touchTargets.chip,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
+    ...retroShadow.soft,
   },
   photoActionText: {
     ...typography.scale.small,
@@ -361,19 +421,22 @@ const styles = StyleSheet.create({
   },
   previewContainer: {
     width: "100%",
-    height: 200,
+    height: 220,
     position: "relative",
+    backgroundColor: colors.surfaceAlt,
   },
   photoPreview: {
     width: "100%",
     height: "100%",
-    resizeMode: "cover",
+    resizeMode: "contain",
   },
   removePhotoButton: {
     position: "absolute",
     top: spacing.md,
     right: spacing.md,
     backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
     padding: spacing.sm,
     borderRadius: radii.full,
   },
@@ -385,7 +448,7 @@ const styles = StyleSheet.create({
   },
   sectionHelp: {
     ...typography.scale.caption,
-    color: colors.text.tertiary,
+    color: colors.text.secondary,
     marginBottom: spacing.sm,
   },
   chipsRow: {
@@ -398,8 +461,8 @@ const styles = StyleSheet.create({
     height: touchTargets.chip,
     paddingHorizontal: spacing.lg,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
     backgroundColor: colors.surface,
     justifyContent: "center",
     alignItems: "center",
@@ -411,8 +474,8 @@ const styles = StyleSheet.create({
     height: touchTargets.chip,
     paddingHorizontal: spacing.lg,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
     backgroundColor: colors.surface,
   },
   colorCircle: {
@@ -420,11 +483,11 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.borderRetro,
   },
   chipActive: {
-    backgroundColor: colors.primary.subtle,
-    borderColor: colors.primary.default,
+    backgroundColor: colors.primary.default,
+    ...retroShadow.soft,
   },
   chipText: {
     ...typography.scale.small,
@@ -432,7 +495,7 @@ const styles = StyleSheet.create({
     color: colors.text.secondary,
   },
   chipTextActive: {
-    color: colors.primary.default,
+    color: colors.text.primary,
   },
   saveButton: {
     marginTop: spacing.xl,

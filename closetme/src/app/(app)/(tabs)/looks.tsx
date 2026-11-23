@@ -2,19 +2,20 @@ import { Button } from "@/components/ui/Button";
 import { OCCASIONS, STYLES } from "@/constants";
 import { generateOutfitRecommendation } from "@/features/outfits/services/recommendationService";
 import { useGarments } from "@/features/wardrobe/hooks/useGarments";
-import { colors, radii, spacing, touchTargets, typography } from "@/theme";
+import {
+  colors,
+  radii,
+  retroShadow,
+  spacing,
+  touchTargets,
+  typography,
+} from "@/theme";
 import type { GarmentStyle, Occasion } from "@/types";
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function LooksScreen() {
   const { garments } = useGarments();
@@ -24,10 +25,23 @@ export default function LooksScreen() {
   const [selectedStyle, setSelectedStyle] = useState<GarmentStyle | null>(
     "casual",
   );
+  const [missingMessage, setMissingMessage] = useState<string | null>(null);
+
+  function handleSelectOccasion(occ: Occasion) {
+    setSelectedOccasion(occ);
+    setMissingMessage(null);
+  }
+
+  function handleSelectStyle(st: GarmentStyle) {
+    setSelectedStyle(st);
+    setMissingMessage(null);
+  }
 
   function handleGenerate() {
     if (!selectedOccasion || !selectedStyle) {
-      Alert.alert("Escolha as opções", "Selecione uma ocasião e um estilo.");
+      setMissingMessage(
+        "Selecione uma ocasião e um estilo para montar o look.",
+      );
       return;
     }
 
@@ -38,13 +52,13 @@ export default function LooksScreen() {
     );
 
     if (!result.success) {
-      Alert.alert(
-        "Não foi possível gerar o look",
-        result.message || "Faltam peças.",
+      setMissingMessage(
+        result.message || "Faltam peças para montar este look.",
       );
       return;
     }
 
+    setMissingMessage(null);
     const garmentIds = (result.garments || []).map((g: any) => g.id).join(",");
     router.push({
       pathname: "/outfit/suggestion" as any,
@@ -57,9 +71,8 @@ export default function LooksScreen() {
   }
 
   return (
-    <View style={styles.outerContainer}>
+    <SafeAreaView style={styles.outerContainer} edges={["top"]}>
       <View style={styles.container}>
-        {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>Pedir look</Text>
           <Pressable
@@ -75,7 +88,6 @@ export default function LooksScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Ocasião */}
           <Text style={styles.sectionTitle}>Para qual ocasião?</Text>
           <View style={styles.chipsRow}>
             {OCCASIONS.map((occ) => {
@@ -83,7 +95,7 @@ export default function LooksScreen() {
               return (
                 <Pressable
                   key={occ.id}
-                  onPress={() => setSelectedOccasion(occ.id)}
+                  onPress={() => handleSelectOccasion(occ.id)}
                   style={[styles.chip, isSelected && styles.chipActive]}
                 >
                   <Text
@@ -99,7 +111,6 @@ export default function LooksScreen() {
             })}
           </View>
 
-          {/* Estilo */}
           <Text style={styles.sectionTitle}>Qual estilo?</Text>
           <View style={styles.chipsRow}>
             {STYLES.map((st) => {
@@ -107,7 +118,7 @@ export default function LooksScreen() {
               return (
                 <Pressable
                   key={st.id}
-                  onPress={() => setSelectedStyle(st.id)}
+                  onPress={() => handleSelectStyle(st.id)}
                   style={[styles.chip, isSelected && styles.chipActive]}
                 >
                   <Text
@@ -123,15 +134,26 @@ export default function LooksScreen() {
             })}
           </View>
 
-          {/* Botão Gerar look com animação elástica */}
+          {missingMessage && (
+            <View style={styles.warningCard}>
+              <Feather
+                name="alert-circle"
+                size={20}
+                color={colors.semantic.warning.text}
+              />
+              <Text style={styles.warningText}>{missingMessage}</Text>
+            </View>
+          )}
+
           <Button
-            title="✨ Gerar look"
+            title="Gerar look"
+            icon="creation"
             onPress={handleGenerate}
             style={styles.generateButton}
           />
         </ScrollView>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -145,7 +167,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: "100%",
     maxWidth: 500,
-    paddingTop: spacing.huge,
+    paddingTop: spacing.lg,
   },
   header: {
     flexDirection: "row",
@@ -162,11 +184,12 @@ const styles = StyleSheet.create({
     width: touchTargets.chip,
     height: touchTargets.chip,
     borderRadius: radii.full,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.borderRetro,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: colors.surface,
+    ...retroShadow.soft,
   },
   scrollContent: {
     paddingHorizontal: spacing.screenPadding,
@@ -188,14 +211,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     borderRadius: radii.full,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.borderRetro,
     backgroundColor: colors.surface,
     justifyContent: "center",
     alignItems: "center",
   },
   chipActive: {
     backgroundColor: colors.primary.default,
-    borderColor: colors.borderRetro,
+    ...retroShadow.soft,
   },
   chipText: {
     ...typography.scale.small,
@@ -205,7 +228,23 @@ const styles = StyleSheet.create({
   chipTextActive: {
     color: colors.text.primary,
   },
+  warningCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    backgroundColor: colors.semantic.warning.background,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  warningText: {
+    flex: 1,
+    ...typography.scale.small,
+    color: colors.semantic.warning.text,
+  },
   generateButton: {
-    marginTop: spacing.md,
+    marginTop: spacing.xs,
   },
 });

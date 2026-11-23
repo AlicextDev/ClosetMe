@@ -3,22 +3,41 @@ export const spacing = {
   sm: 8,
   md: 12,
   lg: 16,
-  xl: 24,
-  xxl: 32,
-  xxxl: 48,
-  huge: 64,
+  xl: 20,
+  xxl: 28,
+  xxxl: 40,
+  huge: 56,
   screenPadding: 20,
 } as const;
 
 export const radii = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 22,
+  card: 24,
   full: 999,
 } as const;
 
 export const touchTargets = {
   min: 48,
-  chip: 44,
+  button: 52,
+  chip: 42,
+} as const;
+
+export const retroShadow = {
+  soft: {
+    shadowColor: "#2B2B2B",
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 3,
+  },
+  button3D: {
+    shadowColor: "#2B2B2B",
+    shadowOffset: { width: 2, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
+  },
 } as const;

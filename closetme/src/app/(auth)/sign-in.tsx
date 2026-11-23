@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { translateAuthError } from "@/features/auth/services/authService";
-import { colors, radii, spacing, typography } from "@/theme";
+import { colors, radii, retroShadow, spacing, typography } from "@/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -16,6 +16,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
@@ -44,90 +45,93 @@ export default function SignInScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.keyboardContainer}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        style={styles.keyboardContainer}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <View style={styles.cardContainer}>
-          {/* Logo do Cabide com Margaridas */}
-          <View style={styles.header}>
-            <View style={styles.logoBadge}>
-              <MaterialCommunityIcons
-                name="hanger"
-                size={44}
-                color={colors.primary.default}
-              />
-              <View style={styles.daisyBadge}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.cardContainer}>
+            <View style={styles.header}>
+              <View style={styles.logoBadge}>
                 <MaterialCommunityIcons
-                  name="flower"
-                  size={20}
-                  color="#FFFFFF"
+                  name="hanger"
+                  size={44}
+                  color={colors.primary.default}
                 />
+                <View style={styles.daisyBadge}>
+                  <MaterialCommunityIcons
+                    name="flower"
+                    size={20}
+                    color="#FFFFFF"
+                  />
+                </View>
+              </View>
+
+              <Text style={styles.brandTitle}>ClosetMe</Text>
+              <Text style={styles.brandSubtitle}>
+                Seu guarda-roupa digital com estilo dos anos 90.
+              </Text>
+            </View>
+
+            <View style={styles.form}>
+              <Text style={styles.screenTitle}>Entrar</Text>
+
+              <Input
+                label="E-mail"
+                placeholder="voce@email.com"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+
+              <Input
+                label="Senha"
+                placeholder="Sua senha"
+                value={password}
+                onChangeText={setPassword}
+                isPassword
+              />
+
+              <Button
+                title="Entrar"
+                onPress={handleSignIn}
+                loading={loading}
+                style={styles.submitButton}
+              />
+
+              <View style={styles.footerLinkContainer}>
+                <Text style={styles.footerText}>Ainda não tem conta? </Text>
+                <Pressable onPress={() => router.push("/(auth)/sign-up")}>
+                  <Text style={styles.footerLink}>Criar conta</Text>
+                </Pressable>
               </View>
             </View>
-
-            <Text style={styles.brandTitle}>ClosetMe</Text>
-            <Text style={styles.brandSubtitle}>
-              Seu guarda-roupa digital com estilo dos anos 90.
-            </Text>
           </View>
-
-          <View style={styles.form}>
-            <Text style={styles.screenTitle}>Entrar</Text>
-
-            <Input
-              label="E-mail"
-              placeholder="voce@email.com"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-
-            <Input
-              label="Senha"
-              placeholder="Sua senha"
-              value={password}
-              onChangeText={setPassword}
-              isPassword
-            />
-
-            <Button
-              title="Entrar"
-              onPress={handleSignIn}
-              loading={loading}
-              style={styles.submitButton}
-            />
-
-            <View style={styles.footerLinkContainer}>
-              <Text style={styles.footerText}>Ainda não tem conta? </Text>
-              <Pressable onPress={() => router.push("/(auth)/sign-up")}>
-                <Text style={styles.footerLink}>Criar conta</Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  keyboardContainer: {
+  safeArea: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  keyboardContainer: {
+    flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: spacing.screenPadding,
-    paddingTop: spacing.xxxl,
-    paddingBottom: spacing.xxl,
+    paddingVertical: spacing.xl,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -150,6 +154,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: spacing.md,
     position: "relative",
+    ...retroShadow.soft,
   },
   daisyBadge: {
     position: "absolute",
@@ -157,7 +162,9 @@ const styles = StyleSheet.create({
     right: -4,
     backgroundColor: colors.accent.default,
     borderRadius: radii.full,
-    padding: 2,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
+    padding: 3,
   },
   brandTitle: {
     ...typography.scale.title1,
@@ -175,8 +182,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: spacing.xl,
     borderRadius: radii.card,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.borderRetro,
+    ...retroShadow.soft,
   },
   screenTitle: {
     ...typography.scale.title2,

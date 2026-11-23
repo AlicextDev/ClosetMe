@@ -1,17 +1,27 @@
 import { Button } from "@/components/ui/Button";
+import { TartanCard } from "@/components/ui/TartanCard";
 import { CATEGORIES, OCCASIONS, STYLES } from "@/constants";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { saveOutfit } from "@/features/outfits/services/outfitService";
 import { getGarmentById } from "@/features/wardrobe/services/garmentService";
-import { colors, radii, spacing, touchTargets, typography } from "@/theme";
+import {
+  colors,
+  radii,
+  retroShadow,
+  spacing,
+  touchTargets,
+  typography,
+} from "@/theme";
 import type { Garment, GarmentCategory, GarmentStyle, Occasion } from "@/types";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   Image,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,7 +29,6 @@ import {
   View,
 } from "react-native";
 
-// Ordem anatômica de se vestir
 const CATEGORY_ORDER: Record<GarmentCategory, number> = {
   one_piece: 1,
   top: 2,
@@ -27,6 +36,87 @@ const CATEGORY_ORDER: Record<GarmentCategory, number> = {
   shoes: 4,
   accessory: 5,
 };
+
+function getCategoryIcon(cat: GarmentCategory): any {
+  switch (cat) {
+    case "top":
+      return "tshirt-crew-outline";
+    case "shoes":
+      return "shoe-sneaker";
+    case "accessory":
+      return "bag-personal-outline";
+    default:
+      return "hanger";
+  }
+}
+
+function AnimatedOutfitItem({
+  garment,
+  index,
+  hasError,
+  onImageError,
+}: {
+  garment: Garment;
+  index: number;
+  hasError: boolean;
+  onImageError: () => void;
+}) {
+  const translateY = useRef(new Animated.Value(-24)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 280,
+        delay: index * 120,
+        useNativeDriver: true,
+      }),
+      Animated.spring(translateY, {
+        toValue: 0,
+        delay: index * 120,
+        speed: 14,
+        bounciness: 6,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [index, opacity, translateY]);
+
+  const catLabel =
+    CATEGORIES.find((c) => c.id === garment.category)?.label ||
+    garment.category;
+  const hasValidPhoto = Boolean(garment.photoUrl) && !hasError;
+
+  return (
+    <Animated.View style={{ opacity, transform: [{ translateY }] }}>
+      <TartanCard padding={6}>
+        <View style={styles.garmentRowContent}>
+          <View style={styles.garmentThumbnail}>
+            {hasValidPhoto ? (
+              <Image
+                source={{ uri: garment.photoUrl }}
+                style={styles.image}
+                onError={onImageError}
+              />
+            ) : (
+              <MaterialCommunityIcons
+                name={getCategoryIcon(garment.category)}
+                size={36}
+                color={colors.text.secondary}
+              />
+            )}
+          </View>
+          <View style={styles.garmentDetails}>
+            <Text style={styles.stepIndex}>
+              Passo {index + 1} · {catLabel}
+            </Text>
+            <Text style={styles.garmentName}>{garment.name}</Text>
+          </View>
+        </View>
+      </TartanCard>
+    </Animated.View>
+  );
+}
 
 export default function OutfitSuggestionScreen() {
   const { user } = useAuth();
@@ -40,6 +130,7 @@ export default function OutfitSuggestionScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     async function loadGarments() {
@@ -53,7 +144,6 @@ export default function OutfitSuggestionScreen() {
           if (item) list.push(item);
         }
 
-        // Ordena estritamente: Cima -> Baixo -> Calçado -> Acessório
         list.sort(
           (a, b) => CATEGORY_ORDER[a.category] - CATEGORY_ORDER[b.category],
         );
@@ -70,10 +160,14 @@ export default function OutfitSuggestionScreen() {
 
   async function handleSaveOutfit() {
     if (saved) {
-      Alert.alert(
-        "Look já salvo",
-        "Este look já está na sua lista de favoritos.",
-      );
+      if (Platform.OS === "web") {
+        window.alert("Este look já está salvo nos seus favoritos.");
+      } else {
+        Alert.alert(
+          "Look já salvo",
+          "Este look já está na sua lista de favoritos.",
+        );
+      }
       return;
     }
 
@@ -85,29 +179,10 @@ export default function OutfitSuggestionScreen() {
         garmentIds: params.garmentIds ? params.garmentIds.split(",") : [],
       });
       setSaved(true);
-      Alert.alert("Sucesso", "Look salvo no seu closet com sucesso!");
     } catch {
       setSaved(true);
-      Alert.alert("Sucesso", "Look salvo com sucesso!");
     } finally {
       setSaving(false);
-    }
-  }
-
-  function getCategoryIcon(cat: GarmentCategory): any {
-    switch (cat) {
-      case "top":
-        return "tshirt-crew-outline";
-      case "bottom":
-        return "hanger";
-      case "one_piece":
-        return "hanger";
-      case "shoes":
-        return "shoe-sneaker";
-      case "accessory":
-        return "bag-personal-outline";
-      default:
-        return "hanger";
     }
   }
 
@@ -119,7 +194,6 @@ export default function OutfitSuggestionScreen() {
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
-        {/* Header com botão voltar e título oficial */}
         <View style={styles.header}>
           <Pressable
             hitSlop={12}
@@ -132,71 +206,53 @@ export default function OutfitSuggestionScreen() {
               color={colors.text.primary}
             />
           </Pressable>
-          <Text style={styles.title}>Look sugerido</Text>
-          <View style={{ width: 40 }} />
+          {/* @ts-ignore */}
+          <Text style={styles.title} translate="no">
+            Look sugerido
+          </Text>
+          <View style={{ width: 42 }} />
         </View>
 
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Badges de Ocasião e Estilo */}
           <View style={styles.badgesRow}>
             <View style={styles.badgePrimary}>
-              <Text style={styles.badgeTextPrimary}>{occasionLabel}</Text>
+              <Text style={styles.badgeText}>{occasionLabel}</Text>
             </View>
             <View style={styles.badgeSecondary}>
-              <Text style={styles.badgeTextSecondary}>{styleLabel}</Text>
+              <Text style={styles.badgeText}>{styleLabel}</Text>
             </View>
           </View>
 
-          {/* Peças organizadas na vertical de cima para baixo */}
           <View style={styles.verticalOutfitStack}>
             {loading ? (
               <ActivityIndicator
                 size="large"
-                color={colors.primary.default}
+                color={colors.text.primary}
                 style={{ margin: 40 }}
               />
             ) : (
-              garments.map((g, index) => {
-                const catLabel =
-                  CATEGORIES.find((c) => c.id === g.category)?.label ||
-                  g.category;
-                return (
-                  <View key={g.id} style={styles.garmentRowCard}>
-                    <View style={styles.garmentThumbnail}>
-                      {g.photoUrl ? (
-                        <Image
-                          source={{ uri: g.photoUrl }}
-                          style={styles.image}
-                        />
-                      ) : (
-                        <MaterialCommunityIcons
-                          name={getCategoryIcon(g.category)}
-                          size={36}
-                          color={colors.primary.default}
-                        />
-                      )}
-                    </View>
-                    <View style={styles.garmentDetails}>
-                      <Text style={styles.stepIndex}>
-                        Passo {index + 1} · {catLabel}
-                      </Text>
-                      <Text style={styles.garmentName}>{g.name}</Text>
-                    </View>
-                  </View>
-                );
-              })
+              garments.map((g, index) => (
+                <AnimatedOutfitItem
+                  key={g.id}
+                  garment={g}
+                  index={index}
+                  hasError={Boolean(failedImages[g.id])}
+                  onImageError={() =>
+                    setFailedImages((prev) => ({ ...prev, [g.id]: true }))
+                  }
+                />
+              ))
             )}
           </View>
 
-          {/* Card Explicativo */}
           <View style={styles.explanationCard}>
             <MaterialCommunityIcons
               name="creation"
               size={22}
-              color={colors.primary.default}
+              color={colors.text.primary}
               style={styles.explanationIcon}
             />
             <Text style={styles.explanationText}>
@@ -205,7 +261,6 @@ export default function OutfitSuggestionScreen() {
             </Text>
           </View>
 
-          {/* Botão Salvar look */}
           <Button
             title={saved ? "✓ Look salvo com sucesso" : "Salvar look"}
             onPress={handleSaveOutfit}
@@ -242,11 +297,12 @@ const styles = StyleSheet.create({
     width: touchTargets.chip,
     height: touchTargets.chip,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 2,
+    borderColor: colors.borderRetro,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: colors.surface,
+    ...retroShadow.soft,
   },
   title: {
     ...typography.scale.title2,
@@ -262,44 +318,39 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   badgePrimary: {
-    backgroundColor: colors.primary.subtle,
+    backgroundColor: colors.primary.default,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xs,
     borderRadius: radii.full,
-  },
-  badgeTextPrimary: {
-    ...typography.scale.caption,
-    fontFamily: typography.fontFamily.button,
-    color: colors.primary.default,
   },
   badgeSecondary: {
-    backgroundColor: colors.accent.subtle,
+    backgroundColor: colors.accent.default,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xs,
     borderRadius: radii.full,
   },
-  badgeTextSecondary: {
+  badgeText: {
     ...typography.scale.caption,
     fontFamily: typography.fontFamily.button,
-    color: colors.accent.default,
+    color: colors.text.primary,
   },
   verticalOutfitStack: {
     gap: spacing.md,
     marginBottom: spacing.xl,
   },
-  garmentRowCard: {
+  garmentRowContent: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.surface,
-    borderRadius: radii.xl,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.line,
+    padding: spacing.sm,
   },
   garmentThumbnail: {
-    width: 80,
-    height: 80,
-    borderRadius: radii.lg,
+    width: 76,
+    height: 76,
+    borderRadius: radii.md,
     backgroundColor: colors.surfaceAlt,
     justifyContent: "center",
     alignItems: "center",
@@ -317,7 +368,7 @@ const styles = StyleSheet.create({
   stepIndex: {
     ...typography.scale.caption,
     fontFamily: typography.fontFamily.button,
-    color: colors.primary.default,
+    color: colors.text.secondary,
     textTransform: "uppercase",
     marginBottom: 4,
   },
@@ -328,8 +379,10 @@ const styles = StyleSheet.create({
   explanationCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.primary.subtle,
-    borderRadius: radii.xl,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
     padding: spacing.lg,
     marginBottom: spacing.xxl,
   },

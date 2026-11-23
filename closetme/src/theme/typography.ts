@@ -2,30 +2,31 @@ import type { TextStyle } from "react-native";
 
 export const typography = {
   fontFamily: {
-    title: "Unbounded_700Bold",
+    title: "Fredoka_700Bold",
+    titleSemi: "Fredoka_600SemiBold",
     body: "Manrope_400Regular",
     bodyBold: "Manrope_700Bold",
-    button: "Manrope_700Bold", // <-- adicione esta linha
+    button: "Manrope_700Bold",
   },
   scale: {
     display: {
-      fontFamily: "Unbounded_700Bold",
-      fontSize: 40,
-      lineHeight: 48,
+      fontFamily: "Fredoka_700Bold",
+      fontSize: 38,
+      lineHeight: 44,
     } as TextStyle,
     title1: {
-      fontFamily: "Unbounded_700Bold",
+      fontFamily: "Fredoka_700Bold",
       fontSize: 28,
-      lineHeight: 36,
+      lineHeight: 34,
     } as TextStyle,
     title2: {
-      fontFamily: "Unbounded_700Bold",
-      fontSize: 20,
+      fontFamily: "Fredoka_700Bold",
+      fontSize: 22,
       lineHeight: 28,
     } as TextStyle,
     title3: {
-      fontFamily: "Unbounded_700Bold",
-      fontSize: 17,
+      fontFamily: "Fredoka_600SemiBold",
+      fontSize: 18,
       lineHeight: 24,
     } as TextStyle,
     body: {

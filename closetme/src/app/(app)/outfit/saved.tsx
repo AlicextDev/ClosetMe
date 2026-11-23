@@ -1,39 +1,87 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, useFocusEffect } from 'expo-router';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { TartanCard } from '@/components/ui/TartanCard';
 import { OCCASIONS, STYLES } from '@/constants';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { listSavedOutfits } from '@/features/outfits/services/outfitService';
-import { colors, radii, spacing, touchTargets, typography } from '@/theme';
-import type { Outfit } from '@/types';
+import { listGarments } from '@/features/wardrobe/services/garmentService';
+import { colors, radii, retroShadow, spacing, touchTargets, typography } from '@/theme';
+import type { Garment, GarmentCategory, Outfit } from '@/types';
+
+const CATEGORY_ORDER: Record<GarmentCategory, number> = {
+  one_piece: 1,
+  top: 2,
+  bottom: 3,
+  shoes: 4,
+  accessory: 5,
+};
+
+function getCategoryIcon(cat: GarmentCategory): any {
+  switch (cat) {
+    case 'top':
+      return 'tshirt-crew-outline';
+    case 'shoes':
+      return 'shoe-sneaker';
+    case 'accessory':
+      return 'bag-personal-outline';
+    default:
+      return 'hanger';
+  }
+}
 
 export default function SavedOutfitsScreen() {
   const { user } = useAuth();
   const [outfits, setOutfits] = useState<Outfit[]>([]);
+  const [garmentsMap, setGarmentsMap] = useState<Record<string, Garment>>({});
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function load() {
-      if (!user) return;
-      try {
-        const data = await listSavedOutfits(user.uid);
-        setOutfits(data);
-      } catch {
-        setOutfits([]);
-      } finally {
-        setLoading(false);
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+
+      async function load() {
+        if (!user) return;
+        try {
+          setLoading(true);
+          const [outfitsData, garmentsData] = await Promise.all([
+            listSavedOutfits(user.uid),
+            listGarments(user.uid),
+          ]);
+
+          if (!isActive) return;
+
+          const map: Record<string, Garment> = {};
+          for (const g of garmentsData) {
+            map[g.id] = g;
+          }
+
+          setGarmentsMap(map);
+          setOutfits(outfitsData);
+        } catch {
+          if (isActive) setOutfits([]);
+        } finally {
+          if (isActive) setLoading(false);
+        }
       }
-    }
-    load();
-  }, [user]);
+
+      load();
+      return () => {
+        isActive = false;
+      };
+    }, [user])
+  );
 
   function getOutfitTitle(outfit: Outfit) {
     const occ = OCCASIONS.find((o) => o.id === outfit.occasion)?.label || outfit.occasion;
@@ -46,7 +94,14 @@ export default function SavedOutfitsScreen() {
     return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
   }
 
-  // Ao clicar no look salvo, abre a visualização das peças daquele look
+  function getOutfitGarments(outfit: Outfit): Garment[] {
+    return outfit.garmentIds
+      .map((id) => garmentsMap[id])
+      .filter((g): g is Garment => Boolean(g))
+      .sort((a, b) => CATEGORY_ORDER[a.category] - CATEGORY_ORDER[b.category])
+      .slice(0, 4);
+  }
+
   function handleOpenOutfit(item: Outfit) {
     router.push({
       pathname: '/outfit/suggestion' as any,
@@ -59,27 +114,25 @@ export default function SavedOutfitsScreen() {
   }
 
   return (
-    <View style={styles.outerContainer}>
+    <SafeAreaView style={styles.outerContainer} edges={['top']}>
       <View style={styles.container}>
-        {/* Header oficial com proteção anti-tradução do navegador */}
         <View style={styles.header}>
           <Pressable hitSlop={12} onPress={() => router.back()} style={styles.backButton}>
             <Feather name="chevron-left" size={24} color={colors.text.primary} />
           </Pressable>
-          {/* @ts-ignore translate prop para evitar o Google Tradutor distorcer o nome */}
-          <Text style={styles.title} translate="no">
+          <Text style={styles.title} {...({ translate: 'no' } as any)}>
             Looks salvos
           </Text>
-          <View style={{ width: 40 }} />
+          <View style={{ width: 42 }} />
         </View>
 
         {loading ? (
           <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color={colors.primary.default} />
+            <ActivityIndicator size="large" color={colors.text.primary} />
           </View>
         ) : outfits.length === 0 ? (
           <View style={styles.centerContainer}>
-            <Feather name="heart" size={56} color={colors.outline} style={styles.emptyIcon} />
+            <Feather name="heart" size={56} color={colors.text.secondary} style={styles.emptyIcon} />
             <Text style={styles.emptyTitle}>Nenhum look salvo ainda</Text>
             <Text style={styles.emptySubtitle}>
               Gere looks na aba "Looks" e salve suas combinações favoritas aqui.
@@ -93,39 +146,70 @@ export default function SavedOutfitsScreen() {
             columnWrapperStyle={styles.columnWrapper}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
-              <Pressable
-                onPress={() => handleOpenOutfit(item)}
-                style={({ pressed }) => [
-                  styles.outfitCard,
-                  pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] },
-                ]}
-              >
-                <View style={styles.thumbnailsGrid}>
-                  {[0, 1, 2, 3].map((idx) => (
-                    <View key={idx} style={styles.thumbnailBox}>
-                      <MaterialCommunityIcons
-                        name="hanger"
-                        size={20}
-                        color={colors.primary.default}
-                      />
-                    </View>
-                  ))}
-                </View>
+            renderItem={({ item }) => {
+              const outfitGarments = getOutfitGarments(item);
 
-                <View style={styles.cardInfo}>
-                  {/* @ts-ignore */}
-                  <Text style={styles.cardTitle} numberOfLines={1} translate="no">
-                    {getOutfitTitle(item)}
-                  </Text>
-                  <Text style={styles.cardDate}>{getOutfitDate(item.createdAt)}</Text>
-                </View>
-              </Pressable>
-            )}
+              return (
+                <Pressable
+                  onPress={() => handleOpenOutfit(item)}
+                  style={styles.cardPressable}
+                >
+                  <TartanCard padding={6}>
+                    <View style={styles.cardInner}>
+                      <View style={styles.thumbnailsGrid}>
+                        {[0, 1, 2, 3].map((idx) => {
+                          const garment = outfitGarments[idx];
+                          const hasValidPhoto =
+                            Boolean(garment?.photoUrl) && !failedImages[garment.id];
+
+                          return (
+                            <View key={idx} style={styles.thumbnailBox}>
+                              {garment ? (
+                                hasValidPhoto ? (
+                                  <Image
+                                    source={{ uri: garment.photoUrl }}
+                                    style={styles.thumbnailImage}
+                                    onError={() =>
+                                      setFailedImages((prev) => ({
+                                        ...prev,
+                                        [garment.id]: true,
+                                      }))
+                                    }
+                                  />
+                                ) : (
+                                  <MaterialCommunityIcons
+                                    name={getCategoryIcon(garment.category)}
+                                    size={22}
+                                    color={colors.text.secondary}
+                                  />
+                                )
+                              ) : (
+                                <View style={styles.emptySlot} />
+                              )}
+                            </View>
+                          );
+                        })}
+                      </View>
+
+                      <View style={styles.cardInfo}>
+                        <Text
+                          style={styles.cardTitle}
+                          numberOfLines={1}
+                          {...({ translate: 'no' } as any)}
+                        >
+                          {getOutfitTitle(item)}
+                        </Text>
+                        <Text style={styles.cardDate}>{getOutfitDate(item.createdAt)}</Text>
+                      </View>
+                    </View>
+                  </TartanCard>
+                </Pressable>
+              );
+            }}
           />
         )}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -140,7 +224,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 500,
     backgroundColor: colors.background,
-    paddingTop: spacing.huge,
+    paddingTop: spacing.lg,
   },
   header: {
     flexDirection: 'row',
@@ -153,11 +237,12 @@ const styles = StyleSheet.create({
     width: touchTargets.chip,
     height: touchTargets.chip,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 2,
+    borderColor: colors.borderRetro,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.surface,
+    ...retroShadow.soft,
   },
   title: {
     ...typography.scale.title2,
@@ -171,7 +256,7 @@ const styles = StyleSheet.create({
   },
   emptyIcon: {
     marginBottom: spacing.md,
-    opacity: 0.5,
+    opacity: 0.6,
   },
   emptyTitle: {
     ...typography.scale.title3,
@@ -181,7 +266,7 @@ const styles = StyleSheet.create({
   },
   emptySubtitle: {
     ...typography.scale.small,
-    color: colors.text.tertiary,
+    color: colors.text.secondary,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -193,13 +278,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: spacing.lg,
   },
-  outfitCard: {
+  cardPressable: {
     width: '48%',
+  },
+  cardInner: {
+    padding: spacing.sm,
     backgroundColor: colors.surface,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: spacing.md,
   },
   thumbnailsGrid: {
     flexDirection: 'row',
@@ -207,7 +291,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.xs,
     backgroundColor: colors.surfaceAlt,
-    borderRadius: radii.lg,
+    borderRadius: radii.md,
     padding: spacing.xs,
     marginBottom: spacing.sm,
   },
@@ -215,9 +299,20 @@ const styles = StyleSheet.create({
     width: '47%',
     height: 48,
     backgroundColor: colors.surface,
-    borderRadius: radii.md,
+    borderRadius: radii.sm,
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
+  },
+  thumbnailImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  emptySlot: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: colors.surfaceAlt,
   },
   cardInfo: {
     paddingTop: spacing.xs,
@@ -228,7 +323,7 @@ const styles = StyleSheet.create({
   },
   cardDate: {
     ...typography.scale.caption,
-    color: colors.text.tertiary,
+    color: colors.text.secondary,
     marginTop: 2,
   },
 });

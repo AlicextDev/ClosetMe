@@ -1,4 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import { TartanCard } from "@/components/ui/TartanCard";
+import { CATEGORIES, COLORS, SEASONS, STYLES } from "@/constants";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import {
+  checkGarmentDeletionImpact,
+  deleteGarmentWithCascade,
+  getGarmentById,
+} from "@/features/wardrobe/services/garmentService";
+import {
+  colors,
+  radii,
+  retroShadow,
+  spacing,
+  touchTargets,
+  typography,
+} from "@/theme";
+import type { Garment, GarmentCategory } from "@/types";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -9,18 +28,20 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { CATEGORIES, COLORS, SEASONS, STYLES } from '@/constants';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import {
-  checkGarmentDeletionImpact,
-  deleteGarmentWithCascade,
-  getGarmentById,
-} from '@/features/wardrobe/services/garmentService';
-import { colors, radii, spacing, touchTargets, typography } from '@/theme';
-import type { Garment } from '@/types';
+} from "react-native";
+
+function getCategoryIcon(cat: GarmentCategory): any {
+  switch (cat) {
+    case "top":
+      return "tshirt-crew-outline";
+    case "shoes":
+      return "shoe-sneaker";
+    case "accessory":
+      return "bag-personal-outline";
+    default:
+      return "hanger";
+  }
+}
 
 export default function GarmentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -28,6 +49,7 @@ export default function GarmentDetailScreen() {
   const [garment, setGarment] = useState<Garment | null>(null);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -50,8 +72,8 @@ export default function GarmentDetailScreen() {
     try {
       setDeleting(true);
 
-      // 1. Calcula o impacto nos looks salvos
-      let message = 'Tem certeza que deseja excluir esta peça do seu guarda-roupa?';
+      let message =
+        "Tem certeza que deseja excluir esta peça do seu guarda-roupa?";
       try {
         const impact = await checkGarmentDeletionImpact(user.uid, id);
         if (impact.affectedCount > 0) {
@@ -62,11 +84,10 @@ export default function GarmentDetailScreen() {
             `Deseja confirmar a exclusão?`;
         }
       } catch {
-        // Se der erro no cálculo, segue com a pergunta básica
+        // Segue com a pergunta básica
       }
 
-      // Suporte para o Navegador do Computador (Web)
-      if (Platform.OS === 'web') {
+      if (Platform.OS === "web") {
         const confirmed = window.confirm(message);
         if (confirmed) {
           await deleteGarmentWithCascade(user.uid, id);
@@ -75,26 +96,24 @@ export default function GarmentDetailScreen() {
         return;
       }
 
-      // Suporte para Celular (iOS e Android)
-      Alert.alert('Excluir peça', message, [
-        { text: 'Cancelar', style: 'cancel' },
+      Alert.alert("Excluir peça", message, [
+        { text: "Cancelar", style: "cancel" },
         {
-          text: 'Excluir',
-          style: 'destructive',
+          text: "Excluir",
+          style: "destructive",
           onPress: async () => {
             try {
               await deleteGarmentWithCascade(user.uid, id);
               router.back();
             } catch {
-              Alert.alert('Erro', 'Não foi possível excluir a peça.');
+              Alert.alert("Erro", "Não foi possível excluir a peça.");
             }
           },
         },
       ]);
     } catch {
-      // Fallback direto
-      if (Platform.OS === 'web') {
-        if (window.confirm('Deseja excluir esta peça?')) {
+      if (Platform.OS === "web") {
+        if (window.confirm("Deseja excluir esta peça?")) {
           await deleteGarmentWithCascade(user.uid, id);
           router.back();
         }
@@ -107,7 +126,7 @@ export default function GarmentDetailScreen() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary.default} />
+        <ActivityIndicator size="large" color={colors.text.primary} />
       </View>
     );
   }
@@ -123,45 +142,76 @@ export default function GarmentDetailScreen() {
     );
   }
 
-  const categoryLabel = CATEGORIES.find((c) => c.id === garment.category)?.label || garment.category;
-  const colorLabel = COLORS.find((c) => c.id === garment.color)?.label || garment.color;
-  const seasonLabel = SEASONS.find((s) => s.id === garment.season)?.label || garment.season;
+  const categoryLabel =
+    CATEGORIES.find((c) => c.id === garment.category)?.label ||
+    garment.category;
+  const colorLabel =
+    COLORS.find((c) => c.id === garment.color)?.label || garment.color;
+  const seasonLabel =
+    SEASONS.find((s) => s.id === garment.season)?.label || garment.season;
   const stylesLabel = garment.styles
     .map((s) => STYLES.find((st) => st.id === s)?.label || s)
-    .join(', ');
+    .join(", ");
+
+  const hasValidPhoto = Boolean(garment.photoUrl) && !imageError;
 
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
-        {/* Top Header */}
         <View style={styles.header}>
-          <Pressable hitSlop={12} onPress={() => router.back()} style={styles.circleBtn}>
-            <Feather name="chevron-left" size={24} color={colors.text.primary} />
+          <Pressable
+            hitSlop={12}
+            onPress={() => router.back()}
+            style={styles.circleBtn}
+          >
+            <Feather
+              name="chevron-left"
+              size={24}
+              color={colors.text.primary}
+            />
           </Pressable>
-          <Pressable hitSlop={12} onPress={handleDelete} disabled={deleting} style={styles.deleteBtn}>
+          <Pressable
+            hitSlop={12}
+            onPress={handleDelete}
+            disabled={deleting}
+            style={styles.deleteBtn}
+          >
             {deleting ? (
-              <ActivityIndicator size="small" color={colors.semantic.error.text} />
+              <ActivityIndicator
+                size="small"
+                color={colors.semantic.error.text}
+              />
             ) : (
-              <Feather name="trash-2" size={20} color={colors.semantic.error.text} />
+              <Feather name="trash-2" size={20} color={colors.text.primary} />
             )}
           </Pressable>
         </View>
 
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          {/* Foto ou Ícone */}
-          <View style={styles.imageCard}>
-            {garment.photoUrl ? (
-              <Image source={{ uri: garment.photoUrl }} style={styles.image} />
-            ) : (
-              <MaterialCommunityIcons name="hanger" size={80} color={colors.primary.default} />
-            )}
-          </View>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <TartanCard style={styles.heroCard} padding={10}>
+            <View style={styles.imageBox}>
+              {hasValidPhoto ? (
+                <Image
+                  source={{ uri: garment.photoUrl }}
+                  style={styles.image}
+                  onError={() => setImageError(true)}
+                />
+              ) : (
+                <MaterialCommunityIcons
+                  name={getCategoryIcon(garment.category)}
+                  size={80}
+                  color={colors.text.secondary}
+                />
+              )}
+            </View>
+          </TartanCard>
 
-          {/* Título e Categoria */}
           <Text style={styles.garmentTitle}>{garment.name}</Text>
           <Text style={styles.categorySubtitle}>{categoryLabel}</Text>
 
-          {/* Tabela de Atributos */}
           <View style={styles.attributesCard}>
             <View style={styles.attributeRow}>
               <Text style={styles.attributeName}>Cor</Text>
@@ -188,19 +238,19 @@ const styles = StyleSheet.create({
   outerContainer: {
     flex: 1,
     backgroundColor: colors.background,
-    alignItems: 'center',
+    alignItems: "center",
   },
   container: {
     flex: 1,
-    width: '100%',
+    width: "100%",
     maxWidth: 500,
     backgroundColor: colors.background,
     paddingTop: spacing.xxxl,
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     backgroundColor: colors.background,
   },
   errorText: {
@@ -213,12 +263,13 @@ const styles = StyleSheet.create({
   },
   backLinkText: {
     ...typography.scale.button,
-    color: colors.primary.default,
+    color: colors.text.primary,
+    textDecorationLine: "underline",
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: spacing.screenPadding,
     marginBottom: spacing.lg,
   },
@@ -226,42 +277,42 @@ const styles = StyleSheet.create({
     width: touchTargets.chip,
     height: touchTargets.chip,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.line,
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: colors.borderRetro,
+    justifyContent: "center",
+    alignItems: "center",
     backgroundColor: colors.surface,
+    ...retroShadow.soft,
   },
   deleteBtn: {
     width: touchTargets.chip,
     height: touchTargets.chip,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.line,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: colors.borderRetro,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.accent.default,
+    ...retroShadow.soft,
   },
   scrollContent: {
     paddingHorizontal: spacing.screenPadding,
     paddingBottom: spacing.huge,
   },
-  imageCard: {
-    width: '100%',
-    height: 280,
-    borderRadius: radii.xl,
-    backgroundColor: colors.surfaceAlt,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
+  heroCard: {
     marginBottom: spacing.xl,
-    borderWidth: 1,
-    borderColor: colors.line,
+  },
+  imageBox: {
+    width: "100%",
+    height: 260,
+    backgroundColor: colors.surfaceAlt,
+    justifyContent: "center",
+    alignItems: "center",
   },
   image: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
+    width: "100%",
+    height: "100%",
+    resizeMode: "cover",
   },
   garmentTitle: {
     ...typography.scale.title1,
@@ -275,15 +326,16 @@ const styles = StyleSheet.create({
   },
   attributesCard: {
     backgroundColor: colors.surface,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderRadius: radii.card,
+    borderWidth: 2,
+    borderColor: colors.borderRetro,
     paddingHorizontal: spacing.lg,
+    ...retroShadow.soft,
   },
   attributeRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingVertical: spacing.lg,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,

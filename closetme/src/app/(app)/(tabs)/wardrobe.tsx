@@ -1,10 +1,4 @@
-import { TartanCard } from "@/components/ui/TartanCard";
-import { CATEGORIES, COLORS, SEASONS } from "@/constants";
-import { useGarments } from "@/features/wardrobe/hooks/useGarments";
-import { colors, radii, spacing, touchTargets, typography } from "@/theme";
-import type { Garment, GarmentCategory } from "@/types";
-import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -14,7 +8,28 @@ import {
   StyleSheet,
   Text,
   View,
-} from "react-native";
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { TartanCard } from '@/components/ui/TartanCard';
+import { CATEGORIES, COLORS, SEASONS } from '@/constants';
+import { useGarments } from '@/features/wardrobe/hooks/useGarments';
+import { colors, radii, retroShadow, spacing, touchTargets, typography } from '@/theme';
+import type { Garment, GarmentCategory } from '@/types';
+
+function getCategoryIcon(cat: GarmentCategory): any {
+  switch (cat) {
+    case 'top':
+      return 'tshirt-crew-outline';
+    case 'shoes':
+      return 'shoe-sneaker';
+    case 'accessory':
+      return 'bag-personal-outline';
+    default:
+      return 'hanger';
+  }
+}
 
 export default function WardrobeScreen() {
   const {
@@ -25,30 +40,28 @@ export default function WardrobeScreen() {
     refreshGarments,
   } = useGarments();
 
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
   function getGarmentSubtitle(garment: Garment) {
-    const colorLabel =
-      COLORS.find((c) => c.id === garment.color)?.label || garment.color;
-    const seasonLabel =
-      SEASONS.find((s) => s.id === garment.season)?.label || garment.season;
+    const colorLabel = COLORS.find((c) => c.id === garment.color)?.label || garment.color;
+    const seasonLabel = SEASONS.find((s) => s.id === garment.season)?.label || garment.season;
     return `${colorLabel} · ${seasonLabel}`;
   }
 
   return (
-    <View style={styles.outerContainer}>
+    <SafeAreaView style={styles.outerContainer} edges={['top']}>
       <View style={styles.container}>
-        {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>Seu Guarda-Roupa</Text>
+          <Text style={styles.title}>Minhas peças</Text>
           <Pressable
             hitSlop={8}
-            onPress={() => router.push("/garment/new" as any)}
+            onPress={() => router.push('/garment/new' as any)}
             style={styles.addButton}
           >
             <Feather name="plus" size={24} color={colors.text.primary} />
           </Pressable>
         </View>
 
-        {/* Chips de Categorias Xadrez */}
         <View style={styles.chipsWrapper}>
           <ScrollView
             horizontal
@@ -56,16 +69,16 @@ export default function WardrobeScreen() {
             contentContainerStyle={styles.chipsScroll}
           >
             <Pressable
-              onPress={() => setSelectedCategory("all")}
+              onPress={() => setSelectedCategory('all')}
               style={[
                 styles.chip,
-                selectedCategory === "all" && styles.chipActive,
+                selectedCategory === 'all' && styles.chipActive,
               ]}
             >
               <Text
                 style={[
                   styles.chipText,
-                  selectedCategory === "all" && styles.chipTextActive,
+                  selectedCategory === 'all' && styles.chipTextActive,
                 ]}
               >
                 Todas
@@ -80,9 +93,7 @@ export default function WardrobeScreen() {
                   onPress={() => setSelectedCategory(cat.id as GarmentCategory)}
                   style={[styles.chip, isActive && styles.chipActive]}
                 >
-                  <Text
-                    style={[styles.chipText, isActive && styles.chipTextActive]}
-                  >
+                  <Text style={[styles.chipText, isActive && styles.chipTextActive]}>
                     {cat.label}
                   </Text>
                 </Pressable>
@@ -91,7 +102,6 @@ export default function WardrobeScreen() {
           </ScrollView>
         </View>
 
-        {/* Grade de Roupas */}
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={colors.text.primary} />
@@ -101,10 +111,10 @@ export default function WardrobeScreen() {
             <MaterialCommunityIcons
               name="hanger"
               size={64}
-              color={colors.text.tertiary}
+              color={colors.text.secondary}
               style={{ marginBottom: spacing.md }}
             />
-            <Text style={styles.emptyTitle}>Seu armário está vazio</Text>
+            <Text style={styles.emptyTitle}>Seu guarda-roupa está vazio</Text>
             <Text style={styles.emptySubtitle}>
               Toque no botão + acima para cadastrar sua primeira peça.
             </Text>
@@ -119,41 +129,47 @@ export default function WardrobeScreen() {
             showsVerticalScrollIndicator={false}
             onRefresh={refreshGarments}
             refreshing={loading}
-            renderItem={({ item }) => (
-              <Pressable
-                onPress={() => router.push(`/garment/${item.id}` as any)}
-                style={styles.cardPressable}
-              >
-                <TartanCard>
-                  <View style={styles.imageContainer}>
-                    {item.photoUrl ? (
-                      <Image
-                        source={{ uri: item.photoUrl }}
-                        style={styles.image}
-                      />
-                    ) : (
-                      <MaterialCommunityIcons
-                        name="hanger"
-                        size={44}
-                        color={colors.text.secondary}
-                      />
-                    )}
-                  </View>
-                  <View style={styles.cardInfo}>
-                    <Text style={styles.cardTitle} numberOfLines={1}>
-                      {item.name}
-                    </Text>
-                    <Text style={styles.cardSubtitle} numberOfLines={1}>
-                      {getGarmentSubtitle(item)}
-                    </Text>
-                  </View>
-                </TartanCard>
-              </Pressable>
-            )}
+            renderItem={({ item }) => {
+              const hasValidPhoto = Boolean(item.photoUrl) && !failedImages[item.id];
+              return (
+                <Pressable
+                  onPress={() => router.push(`/garment/${item.id}` as any)}
+                  style={styles.cardPressable}
+                >
+                  <TartanCard>
+                    <View style={styles.imageContainer}>
+                      {hasValidPhoto ? (
+                        <Image
+                          source={{ uri: item.photoUrl }}
+                          style={styles.image}
+                          onError={() =>
+                            setFailedImages((prev) => ({ ...prev, [item.id]: true }))
+                          }
+                        />
+                      ) : (
+                        <MaterialCommunityIcons
+                          name={getCategoryIcon(item.category)}
+                          size={44}
+                          color={colors.text.secondary}
+                        />
+                      )}
+                    </View>
+                    <View style={styles.cardInfo}>
+                      <Text style={styles.cardTitle} numberOfLines={1}>
+                        {item.name}
+                      </Text>
+                      <Text style={styles.cardSubtitle} numberOfLines={1}>
+                        {getGarmentSubtitle(item)}
+                      </Text>
+                    </View>
+                  </TartanCard>
+                </Pressable>
+              );
+            }}
           />
         )}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -161,18 +177,18 @@ const styles = StyleSheet.create({
   outerContainer: {
     flex: 1,
     backgroundColor: colors.background,
-    alignItems: "center",
+    alignItems: 'center',
   },
   container: {
     flex: 1,
-    width: "100%",
+    width: '100%',
     maxWidth: 500,
-    paddingTop: spacing.huge,
+    paddingTop: spacing.lg,
   },
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: spacing.screenPadding,
     marginBottom: spacing.lg,
   },
@@ -185,10 +201,11 @@ const styles = StyleSheet.create({
     height: touchTargets.chip,
     borderRadius: radii.full,
     backgroundColor: colors.primary.default,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.borderRetro,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...retroShadow.soft,
   },
   chipsWrapper: {
     marginBottom: spacing.lg,
@@ -202,14 +219,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: radii.full,
     borderWidth: 1.5,
-    borderColor: colors.line,
+    borderColor: colors.borderRetro,
     backgroundColor: colors.surface,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   chipActive: {
     backgroundColor: colors.primary.default,
-    borderColor: colors.borderRetro,
+    ...retroShadow.soft,
   },
   chipText: {
     ...typography.scale.small,
@@ -221,13 +238,13 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   emptyContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: spacing.xxxl,
   },
   emptyTitle: {
@@ -237,34 +254,35 @@ const styles = StyleSheet.create({
   },
   emptySubtitle: {
     ...typography.scale.small,
-    color: colors.text.tertiary,
-    textAlign: "center",
+    color: colors.text.secondary,
+    textAlign: 'center',
   },
   listContent: {
     paddingHorizontal: spacing.screenPadding,
     paddingBottom: spacing.xxl,
   },
   columnWrapper: {
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
     marginBottom: spacing.lg,
   },
   cardPressable: {
-    width: "48%",
+    width: '48%',
   },
   imageContainer: {
-    width: "100%",
-    height: 140,
+    width: '100%',
+    height: 136,
     backgroundColor: colors.surfaceAlt,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   image: {
-    width: "100%",
-    height: "100%",
-    resizeMode: "cover",
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
   },
   cardInfo: {
     padding: spacing.md,
+    backgroundColor: colors.surface,
   },
   cardTitle: {
     ...typography.scale.button,

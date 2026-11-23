@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import type { Garment, GarmentCategory } from "../../../types";
 import { useAuth } from "../../auth/hooks/useAuth";
 import {
-    listGarments,
-    deleteGarment as removeGarmentService,
+  deleteGarmentWithCascade,
+  listGarments,
 } from "../services/garmentService";
 
 export function useGarments() {
@@ -26,20 +27,21 @@ export function useGarments() {
       const data = await listGarments(user.uid, selectedCategory);
       setGarments(data);
     } catch {
-      // Ignora erro se Firebase ainda não estiver com chaves ativas
       setGarments([]);
     } finally {
       setLoading(false);
     }
   }, [user, selectedCategory]);
 
-  useEffect(() => {
-    fetchGarments();
-  }, [fetchGarments]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchGarments();
+    }, [fetchGarments]),
+  );
 
   async function deleteGarment(garmentId: string) {
     if (!user) return;
-    await removeGarmentService(user.uid, garmentId);
+    await deleteGarmentWithCascade(user.uid, garmentId);
     setGarments((prev) => prev.filter((item) => item.id !== garmentId));
   }
 
