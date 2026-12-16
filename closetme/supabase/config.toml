@@ -1,0 +1,8 @@
+# Configuração usada pelo Supabase CLI (npx supabase ...).
+project_id = "closetme"
+
+[functions.analyze-garment]
+verify_jwt = true
+
+[functions.remove-garment-background]
+verify_jwt = true
