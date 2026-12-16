@@ -1,53 +1,57 @@
 # ClosetMe
 
 Guarda-roupa inteligente: cadastre suas peças, receba sugestões de looks e salve suas combinações.
-App mobile em Expo (React Native) com Firebase (Auth, Firestore, Storage e Cloud Functions).
+App mobile em Expo (React Native) com Supabase (Auth, Postgres, Storage e Edge Functions).
 
 ## Estrutura
 
 | Pasta | Conteúdo |
 | --- | --- |
 | `src/` | App (telas em `src/app`, regras de negócio em `src/features`). Veja `docs/architecture.md`. |
-| `functions/` | Cloud Functions: análise da peça com Gemini e remoção de fundo. Guardam as chaves de API. |
-| `firestore.rules`, `storage.rules` | Regras de segurança: cada usuário acessa apenas os próprios dados e fotos. |
+| `supabase/migrations/` | Esquema do banco: tabelas, regras de acesso (RLS), funções e bucket de fotos. |
+| `supabase/functions/` | Edge Functions: análise da peça com Gemini e remoção de fundo. Guardam as chaves de API. |
 
 ## Configuração
 
-Pré-requisitos: Node 22, um projeto no Firebase **no plano Blaze** (exigido por Cloud Functions e
-Cloud Storage; o uso de um projeto acadêmico costuma ficar dentro da cota gratuita) e o Firebase CLI:
+Tudo funciona no **plano gratuito** do Supabase (sem cartão). Projetos gratuitos são pausados
+após 1 semana sem uso; para reativar, abra o projeto no painel e clique em *Restore*.
 
-```bash
-npm install -g firebase-tools
-firebase login
-```
-
-1. **Variáveis do app:** copie `.env.example` para `.env` e preencha com os dados do app Web do
-   projeto (Console do Firebase > Configurações do projeto). O `.env` não vai para o git.
-2. **Ative no console:** Authentication (E-mail/senha), Firestore e Storage.
-3. **Vincule o projeto:** `firebase use --add` (escolha o projeto e dê o alias `default`).
-4. **Segredos das APIs de IA** (ficam só no servidor):
-
-   ```bash
-   firebase functions:secrets:set GEMINI_API_KEY
-   firebase functions:secrets:set POOF_API_KEY
-   ```
-
-5. **Publique regras e funções:**
+1. **Crie o projeto** em [supabase.com/dashboard](https://supabase.com/dashboard). Região sugerida:
+   *South America (São Paulo)*.
+2. **Crie o banco:** no painel, abra *SQL Editor*, cole o conteúdo de
+   `supabase/migrations/20261216000000_initial_schema.sql` e clique em *Run*.
+3. **Variáveis do app:** copie `.env.example` para `.env` e preencha com a URL do projeto e a
+   *Publishable key* (*Project Settings > API Keys*). O `.env` não vai para o git.
+4. **Segredos das APIs de IA:** em *Edge Functions > Secrets*, cadastre `GEMINI_API_KEY` e
+   `POOF_API_KEY`.
+5. **Publique as Edge Functions** com o Supabase CLI (não precisa instalar, roda com `npx`):
 
    ```bash
-   cd functions && npm install && cd ..
-   firebase deploy --only firestore:rules,storage,functions
+   npx supabase login
+   npx supabase link --project-ref <id-do-projeto>
+   npx supabase functions deploy analyze-garment
+   npx supabase functions deploy remove-garment-background
    ```
 
-6. **Rode o app:**
+6. **Confirmação de e-mail (opcional):** por padrão o Supabase pede que o usuário confirme o
+   e-mail antes do primeiro login, e o servidor de e-mail gratuito envia poucos e-mails por hora.
+   Para testes, dá para desligar em *Authentication > Sign In / Providers > Email > Confirm email*.
+7. **Rode o app:**
 
    ```bash
    npm install
    npx expo start
    ```
 
+### Atualizar os tipos do banco
+
+Depois de mudar o esquema, regenere `src/types/database.ts`:
+
+```bash
+npx supabase gen types typescript --project-id <id-do-projeto> > src/types/database.ts
+```
+
 ## Scripts
 
 - `npm start`: inicia o Expo.
 - `npm run lint`: ESLint.
-- `npm --prefix functions run build`: compila as Cloud Functions.

@@ -6,10 +6,10 @@ Este documento estabelece a equivalência oficial entre os termos de negócio ex
 
 ## Tabela de Equivalências
 
-| Termo na Interface (pt-BR) | Identificador no Código (en-US) | Tipo / Coleção | Descrição / Contexto |
+| Termo na Interface (pt-BR) | Identificador no Código (en-US) | Tipo / Tabela | Descrição / Contexto |
 | :--- | :--- | :--- | :--- |
-| **Peça** | `garment` | `Garment` / `users/{uid}/garments` | Item individual cadastrado no guarda-roupa. |
-| **Look** | `outfit` | `Outfit` / `users/{uid}/outfits` | Combinação de peças gerada para uma ocasião e estilo. |
+| **Peça** | `garment` | `Garment` / tabela `garments` | Item individual cadastrado no guarda-roupa. |
+| **Look** | `outfit` | `Outfit` / tabelas `outfits` e `outfit_garments` | Combinação de peças gerada para uma ocasião e estilo. |
 | **Guarda-roupa** | `wardrobe` | Rota `(tabs)/wardrobe` | Coleção de peças do usuário. |
 | **Ocasião** | `occasion` | `Occasion` | Momento de uso do look (trabalho, passeio, estudo). |
 | **Estilo** | `style` | `GarmentStyle` | Identidade visual da peça ou look (casual, elegante, esportivo, minimalista, criativo). |
