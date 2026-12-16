@@ -31,7 +31,10 @@ export interface Garment {
   color: GarmentColor;
   styles: GarmentStyle[];
   season: GarmentSeason;
+  /** URL de download no Firebase Storage. Peças antigas podem ter um data URI (base64). */
   photoUrl: string;
+  /** Caminho do arquivo no Storage, usado para apagar a foto junto com a peça. */
+  photoPath?: string;
   createdAt: number;
 }
 

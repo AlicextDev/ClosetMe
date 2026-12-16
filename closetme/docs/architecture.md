@@ -31,3 +31,6 @@ O ClosetMe adota uma arquitetura modular que separa claramente rotas, regras de 
 2. **Serviços Puros:** Todo o acesso ao Cloud Firestore e Firebase Auth fica isolado em arquivos de serviço, facilitando manutenção e testes.
 3. **Design Tokens:** Nenhuma cor ou espaçamento é escrito direto na tela. Tudo vem de `src/theme/`, permitindo trocar ou criar novos temas no futuro com facilidade.
 4. **Persistência Segura:** Cada usuário acessa e grava apenas os seus próprios dados em `users/{uid}/garments` e `users/{uid}/outfits`.
+5. **Segredos no Servidor:** Chaves de APIs pagas (Gemini, remoção de fundo) ficam apenas nas Cloud Functions (`functions/`), como segredos. O app chama as funções com o usuário autenticado e nunca recebe as chaves. Cada usuário tem um limite diário de chamadas de IA.
+6. **Fotos no Storage:** As fotos das peças ficam no Firebase Storage em `users/{uid}/garments/`. O Firestore guarda só a URL (`photoUrl`) e o caminho (`photoPath`), nunca a imagem em base64.
+7. **Regras Versionadas:** `firestore.rules` e `storage.rules` ficam no repositório e são publicadas com `firebase deploy`.

@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Peças do guarda-roupa: cada usuário lê e grava apenas as suas.
+    match /users/{userId}/garments/{garmentId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.id == garmentId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.styles is list
+        && request.resource.data.styles.size() > 0
+        && request.resource.data.photoUrl is string
+        // Impede voltar a gravar a foto inteira (base64) dentro do documento.
+        && !request.resource.data.photoUrl.matches('^data:.*');
+    }
+
+    // Looks salvos.
+    match /users/{userId}/outfits/{outfitId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.id == outfitId
+        && request.resource.data.garmentIds is list
+        && request.resource.data.garmentIds.size() > 0
+        && request.resource.data.garmentIds.size() <= 10;
+    }
+
+    // Novas coleções (preferências, ocasiões etc.) devem ganhar um bloco próprio.
+    // Não use um curinga /users/{userId}/{document=**}: no Firestore as regras se
+    // somam, e ele liberaria gravações que pulam as validações acima.
+
+    // Tudo o mais (ex.: contadores de uso das Cloud Functions) fica bloqueado
+    // para o app; só o servidor (Admin SDK) acessa.
+  }
+}

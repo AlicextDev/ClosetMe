@@ -1,56 +1,53 @@
-# Welcome to your Expo app 👋
+# ClosetMe
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Guarda-roupa inteligente: cadastre suas peças, receba sugestões de looks e salve suas combinações.
+App mobile em Expo (React Native) com Firebase (Auth, Firestore, Storage e Cloud Functions).
 
-## Get started
+## Estrutura
 
-1. Install dependencies
+| Pasta | Conteúdo |
+| --- | --- |
+| `src/` | App (telas em `src/app`, regras de negócio em `src/features`). Veja `docs/architecture.md`. |
+| `functions/` | Cloud Functions: análise da peça com Gemini e remoção de fundo. Guardam as chaves de API. |
+| `firestore.rules`, `storage.rules` | Regras de segurança: cada usuário acessa apenas os próprios dados e fotos. |
+
+## Configuração
+
+Pré-requisitos: Node 22, um projeto no Firebase **no plano Blaze** (exigido por Cloud Functions e
+Cloud Storage; o uso de um projeto acadêmico costuma ficar dentro da cota gratuita) e o Firebase CLI:
+
+```bash
+npm install -g firebase-tools
+firebase login
+```
+
+1. **Variáveis do app:** copie `.env.example` para `.env` e preencha com os dados do app Web do
+   projeto (Console do Firebase > Configurações do projeto). O `.env` não vai para o git.
+2. **Ative no console:** Authentication (E-mail/senha), Firestore e Storage.
+3. **Vincule o projeto:** `firebase use --add` (escolha o projeto e dê o alias `default`).
+4. **Segredos das APIs de IA** (ficam só no servidor):
+
+   ```bash
+   firebase functions:secrets:set GEMINI_API_KEY
+   firebase functions:secrets:set POOF_API_KEY
+   ```
+
+5. **Publique regras e funções:**
+
+   ```bash
+   cd functions && npm install && cd ..
+   firebase deploy --only firestore:rules,storage,functions
+   ```
+
+6. **Rode o app:**
 
    ```bash
    npm install
-   ```
-
-2. Start the app
-
-   ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+## Scripts
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `npm start`: inicia o Expo.
+- `npm run lint`: ESLint.
+- `npm --prefix functions run build`: compila as Cloud Functions.

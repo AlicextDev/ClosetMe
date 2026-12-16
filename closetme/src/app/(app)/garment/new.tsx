@@ -8,6 +8,7 @@ import {
   pickImageFromGallery,
   processGarmentImage,
   takePhotoWithCamera,
+  type ProcessedImage,
 } from "@/features/wardrobe/services/imageService";
 import {
   colors,
@@ -43,6 +44,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function NewGarmentScreen() {
   const { user } = useAuth();
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [processedImage, setProcessedImage] = useState<ProcessedImage | null>(
+    null,
+  );
   const [name, setName] = useState("");
   const [category, setCategory] = useState<GarmentCategory | null>(null);
   const [color, setColor] = useState<GarmentColor | null>(null);
@@ -54,10 +58,11 @@ export default function NewGarmentScreen() {
   async function handleRawImage(rawUri: string) {
     try {
       setProcessingPhoto(true);
-      const processedUri = await processGarmentImage(rawUri);
-      setPhotoUri(processedUri);
+      const processed = await processGarmentImage(rawUri);
+      setProcessedImage(processed);
+      setPhotoUri(processed.uri);
 
-      const detected = await identifyGarmentFromImage(processedUri);
+      const detected = await identifyGarmentFromImage(processed.payload);
       if (detected) {
         if (!name.trim()) setName(detected.name);
         setCategory(detected.category);
@@ -65,8 +70,14 @@ export default function NewGarmentScreen() {
         if (detected.styles?.length > 0) setSelectedStyles(detected.styles);
         setSeason(detected.season);
       }
-    } catch {
-      setPhotoUri(rawUri);
+    } catch (err) {
+      console.warn("[ClosetMe] Falha ao processar a foto:", err);
+      setProcessedImage(null);
+      setPhotoUri(null);
+      Alert.alert(
+        "Foto não processada",
+        "Não foi possível usar esta imagem. Tente outra foto.",
+      );
     } finally {
       setProcessingPhoto(false);
     }
@@ -110,16 +121,24 @@ export default function NewGarmentScreen() {
       return;
     }
 
+    if (!user) {
+      Alert.alert("Sessão expirada", "Entre novamente para salvar a peça.");
+      return;
+    }
+
     try {
       setLoading(true);
-      await createGarment(user?.uid || "guest-user", {
-        name: name.trim(),
-        category,
-        color,
-        styles: selectedStyles,
-        season,
-        photoUrl: photoUri || "",
-      });
+      await createGarment(
+        user.uid,
+        {
+          name: name.trim(),
+          category,
+          color,
+          styles: selectedStyles,
+          season,
+        },
+        processedImage,
+      );
 
       router.back();
     } catch (err: any) {
@@ -168,7 +187,10 @@ export default function NewGarmentScreen() {
               <View style={styles.previewContainer}>
                 <Image source={{ uri: photoUri }} style={styles.photoPreview} />
                 <Pressable
-                  onPress={() => setPhotoUri(null)}
+                  onPress={() => {
+                    setPhotoUri(null);
+                    setProcessedImage(null);
+                  }}
                   style={styles.removePhotoButton}
                 >
                   <Feather

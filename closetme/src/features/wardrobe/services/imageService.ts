@@ -1,67 +1,47 @@
-declare const process: { env: Record<string, string | undefined> };
-
+import { functions, storage } from "@/lib/firebase";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
+import { httpsCallable } from "firebase/functions";
+import {
+  deleteObject,
+  getDownloadURL,
+  ref,
+  uploadBytes,
+} from "firebase/storage";
 import { Alert } from "react-native";
+import type { ImagePayload } from "./garmentAiService";
 
-const BASE64_CHARS =
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
-  let result = "";
-  for (let i = 0; i < bytes.length; i += 3) {
-    const b1 = bytes[i];
-    const b2 = i + 1 < bytes.length ? bytes[i + 1] : 0;
-    const b3 = i + 2 < bytes.length ? bytes[i + 2] : 0;
-    const triplet = (b1 << 16) | (b2 << 8) | b3;
-    result += BASE64_CHARS[(triplet >> 18) & 63];
-    result += BASE64_CHARS[(triplet >> 12) & 63];
-    result += i + 1 < bytes.length ? BASE64_CHARS[(triplet >> 6) & 63] : "=";
-    result += i + 2 < bytes.length ? BASE64_CHARS[triplet & 63] : "=";
-  }
-  return result;
+/** Foto pronta para exibir, analisar com IA e enviar ao Storage. */
+export interface ProcessedImage {
+  /** Arquivo local (ou blob/data URI na web) para pré-visualização e upload. */
+  uri: string;
+  /** Mesma imagem em base64, para enviar às Cloud Functions. */
+  payload: ImagePayload;
 }
 
-async function removeBackgroundIfConfigured(
-  base64Data: string,
-): Promise<string | null> {
-  const apiKey = process.env.EXPO_PUBLIC_BG_REMOVAL_API_KEY;
-  if (!apiKey || apiKey === "sua_chave_poof_aqui") {
-    console.warn(
-      "[ClosetMe] EXPO_PUBLIC_BG_REMOVAL_API_KEY não carregada do .env",
-    );
-    return null;
-  }
+const removeGarmentBackground = httpsCallable<ImagePayload, ImagePayload | null>(
+  functions,
+  "removeGarmentBackground",
+);
 
+async function removeBackground(image: ImagePayload): Promise<string | null> {
   try {
-    const formData = new FormData();
-    formData.append("image_file_b64", base64Data);
-
-    const response = await fetch("https://api.poof.bg/v1/remove", {
-      method: "POST",
-      headers: {
-        "x-api-key": apiKey,
-      },
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.warn("[ClosetMe] Erro na Poof API:", response.status, errorText);
-      return null;
-    }
-
-    const buffer = await response.arrayBuffer();
-    const base64 = arrayBufferToBase64(buffer);
-    return `data:image/png;base64,${base64}`;
+    const result = await removeGarmentBackground(image);
+    if (!result.data) return null;
+    return `data:${result.data.mimeType};base64,${result.data.data}`;
   } catch (err) {
-    console.warn("[ClosetMe] Falha na requisição de fundo:", err);
+    console.warn("[ClosetMe] Falha ao remover o fundo da foto:", err);
     return null;
   }
 }
 
-export async function processGarmentImage(rawUri: string): Promise<string> {
+/**
+ * Redimensiona a foto e tenta remover o fundo (Cloud Function).
+ * Se a remoção falhar, usa a foto redimensionada.
+ */
+export async function processGarmentImage(
+  rawUri: string,
+): Promise<ProcessedImage> {
   const resized = await ImageManipulator.manipulateAsync(
     rawUri,
     [{ resize: { width: 800 } }],
@@ -72,61 +52,63 @@ export async function processGarmentImage(rawUri: string): Promise<string> {
     },
   );
 
-  if (resized.base64) {
-    const cutoutDataUri = await removeBackgroundIfConfigured(resized.base64);
+  if (!resized.base64) {
+    throw new Error("Não foi possível ler a imagem selecionada.");
+  }
 
-    if (cutoutDataUri) {
-      let width = 400;
-      while (width >= 220) {
-        const attempt = await ImageManipulator.manipulateAsync(
-          cutoutDataUri,
-          [{ resize: { width } }],
-          {
-            format: ImageManipulator.SaveFormat.PNG,
-            base64: true,
-          },
-        );
+  const jpegPayload: ImagePayload = {
+    mimeType: "image/jpeg",
+    data: resized.base64,
+  };
 
-        if (attempt.base64) {
-          const candidate = `data:image/png;base64,${attempt.base64}`;
-          if (candidate.length < 800000) {
-            return candidate;
-          }
-        }
-        width -= 70;
-      }
-
-      const fallbackJpg = await ImageManipulator.manipulateAsync(
-        cutoutDataUri,
-        [{ resize: { width: 600 } }],
-        {
-          compress: 0.6,
-          format: ImageManipulator.SaveFormat.JPEG,
-          base64: true,
-        },
-      );
-
-      if (fallbackJpg.base64) {
-        return `data:image/jpeg;base64,${fallbackJpg.base64}`;
-      }
+  const cutoutDataUri = await removeBackground(jpegPayload);
+  if (cutoutDataUri) {
+    const cutout = await ImageManipulator.manipulateAsync(
+      cutoutDataUri,
+      [{ resize: { width: 600 } }],
+      { format: ImageManipulator.SaveFormat.PNG, base64: true },
+    );
+    if (cutout.base64) {
+      return {
+        uri: cutout.uri,
+        payload: { mimeType: "image/png", data: cutout.base64 },
+      };
     }
   }
 
-  const compressed = await ImageManipulator.manipulateAsync(
-    resized.uri,
-    [{ resize: { width: 800 } }],
-    {
-      compress: 0.6,
-      format: ImageManipulator.SaveFormat.JPEG,
-      base64: true,
-    },
-  );
+  return { uri: resized.uri, payload: jpegPayload };
+}
 
-  if (compressed.base64) {
-    return `data:image/jpeg;base64,${compressed.base64}`;
+function garmentPhotoPath(userId: string, garmentId: string, mimeType: string) {
+  const ext = mimeType === "image/png" ? "png" : "jpg";
+  return `users/${userId}/garments/${garmentId}.${ext}`;
+}
+
+/**
+ * Envia a foto da peça ao Firebase Storage (pasta privada do usuário)
+ * e retorna a URL para exibição e o caminho para exclusão futura.
+ */
+export async function uploadGarmentPhoto(
+  userId: string,
+  garmentId: string,
+  image: ProcessedImage,
+): Promise<{ photoUrl: string; photoPath: string }> {
+  const photoPath = garmentPhotoPath(userId, garmentId, image.payload.mimeType);
+  const blob = await (await fetch(image.uri)).blob();
+  const photoRef = ref(storage, photoPath);
+
+  await uploadBytes(photoRef, blob, { contentType: image.payload.mimeType });
+  const photoUrl = await getDownloadURL(photoRef);
+  return { photoUrl, photoPath };
+}
+
+/** Remove a foto do Storage; ignora se ela já não existir. */
+export async function deleteGarmentPhoto(photoPath: string): Promise<void> {
+  try {
+    await deleteObject(ref(storage, photoPath));
+  } catch (err: any) {
+    if (err?.code !== "storage/object-not-found") throw err;
   }
-
-  return compressed.uri;
 }
 
 export async function pickImageFromGallery(): Promise<string | null> {

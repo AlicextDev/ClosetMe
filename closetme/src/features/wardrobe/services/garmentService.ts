@@ -2,30 +2,47 @@ import { db } from "@/lib/firebase";
 import type { Garment, GarmentCategory, Outfit } from "@/types";
 import {
   collection,
-  deleteDoc,
   doc,
   getDoc,
   getDocs,
   orderBy,
   query,
   setDoc,
-  updateDoc,
+  writeBatch,
 } from "firebase/firestore";
+import {
+  deleteGarmentPhoto,
+  uploadGarmentPhoto,
+  type ProcessedImage,
+} from "./imageService";
 
 export async function createGarment(
   userId: string,
-  data: Omit<Garment, "id" | "createdAt">,
+  data: Omit<Garment, "id" | "createdAt" | "photoUrl" | "photoPath">,
+  image: ProcessedImage | null,
 ): Promise<Garment> {
   const garmentsRef = collection(db, "users", userId, "garments");
   const newDocRef = doc(garmentsRef);
 
+  const photo = image
+    ? await uploadGarmentPhoto(userId, newDocRef.id, image)
+    : null;
+
   const newGarment: Garment = {
     ...data,
     id: newDocRef.id,
+    photoUrl: photo?.photoUrl ?? "",
+    ...(photo ? { photoPath: photo.photoPath } : {}),
     createdAt: Date.now(),
   };
 
-  await setDoc(newDocRef, newGarment);
+  try {
+    await setDoc(newDocRef, newGarment);
+  } catch (err) {
+    // Não deixa foto órfã no Storage se o documento não foi gravado.
+    if (photo) await deleteGarmentPhoto(photo.photoPath).catch(() => {});
+    throw err;
+  }
   return newGarment;
 }
 
@@ -134,17 +151,27 @@ export async function deleteGarmentWithCascade(
   userId: string,
   garmentId: string,
 ): Promise<void> {
-  const impact = await checkGarmentDeletionImpact(userId, garmentId);
+  const [impact, garment] = await Promise.all([
+    checkGarmentDeletionImpact(userId, garmentId),
+    getGarmentById(userId, garmentId),
+  ]);
 
+  // Tudo numa única gravação atômica: ou a peça e os looks mudam juntos, ou nada muda (RNF10).
+  const batch = writeBatch(db);
   for (const item of impact.affectedOutfits) {
     const outfitDocRef = doc(db, "users", userId, "outfits", item.outfit.id);
     if (!item.isStillComplete) {
-      await deleteDoc(outfitDocRef);
+      batch.delete(outfitDocRef);
     } else {
-      await updateDoc(outfitDocRef, { garmentIds: item.remainingIds });
+      batch.update(outfitDocRef, { garmentIds: item.remainingIds });
     }
   }
+  batch.delete(doc(db, "users", userId, "garments", garmentId));
+  await batch.commit();
 
-  const garmentDocRef = doc(db, "users", userId, "garments", garmentId);
-  await deleteDoc(garmentDocRef);
+  if (garment?.photoPath) {
+    await deleteGarmentPhoto(garment.photoPath).catch((err) =>
+      console.warn("[ClosetMe] Peça excluída, mas a foto não foi removida:", err),
+    );
+  }
 }
