@@ -171,16 +171,23 @@ export default function OutfitSuggestionScreen() {
       return;
     }
 
+    if (!user) return;
+
     try {
       setSaving(true);
-      await saveOutfit(user?.uid || "demo-user-123", {
+      await saveOutfit(user.uid, {
         occasion: params.occasion || "work",
         style: params.style || "casual",
         garmentIds: params.garmentIds ? params.garmentIds.split(",") : [],
       });
       setSaved(true);
-    } catch {
-      setSaved(true);
+    } catch (err) {
+      console.warn("[ClosetMe] Erro ao salvar look:", err);
+      if (Platform.OS === "web") {
+        window.alert("Não foi possível salvar o look. Tente novamente.");
+      } else {
+        Alert.alert("Erro ao salvar", "Não foi possível salvar o look. Tente novamente.");
+      }
     } finally {
       setSaving(false);
     }

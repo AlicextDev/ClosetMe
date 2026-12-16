@@ -48,20 +48,22 @@ export default function SignUpScreen() {
 
     try {
       setLoading(true);
-      await signUp(name, email, password);
-      await signOut();
+      const { needsEmailConfirmation } = await signUp(name, email, password);
+      if (!needsEmailConfirmation) await signOut();
+
+      const nextStep = needsEmailConfirmation
+        ? "Enviamos um link de confirmação para o seu e-mail. Confirme e depois faça login."
+        : "Agora faça login com seu e-mail e senha para começar.";
 
       if (Platform.OS === "web") {
-        window.alert(
-          "Conta criada com sucesso! Agora faça login para começar.",
-        );
+        window.alert(`Conta criada com sucesso! ${nextStep}`);
         router.replace("/(auth)/sign-in");
         return;
       }
 
       Alert.alert(
         "Conta criada com sucesso!",
-        "Agora faça login com seu e-mail e senha para começar.",
+        nextStep,
         [
           {
             text: "Ir para o Login",

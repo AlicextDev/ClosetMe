@@ -1,177 +1,161 @@
-import { db } from "@/lib/firebase";
-import type { Garment, GarmentCategory, Outfit } from "@/types";
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  orderBy,
-  query,
-  setDoc,
-  writeBatch,
-} from "firebase/firestore";
+import { supabase } from "@/lib/supabase";
+import type { Database } from "@/types/database";
+import type {
+  Garment,
+  GarmentCategory,
+  GarmentColor,
+  GarmentSeason,
+  GarmentStyle,
+} from "@/types";
 import {
   deleteGarmentPhoto,
+  getPhotoUrls,
   uploadGarmentPhoto,
   type ProcessedImage,
 } from "./imageService";
+
+type GarmentRow = Database["public"]["Tables"]["garments"]["Row"];
+
+/** Converte a linha do banco (snake_case) para o tipo usado no app. */
+function toGarment(row: GarmentRow, photoUrls: Record<string, string>): Garment {
+  return {
+    id: row.id,
+    name: row.name,
+    category: row.category as GarmentCategory,
+    color: row.color as GarmentColor,
+    styles: row.styles as GarmentStyle[],
+    season: row.season as GarmentSeason,
+    photoUrl: row.photo_path ? (photoUrls[row.photo_path] ?? "") : "",
+    photoPath: row.photo_path ?? undefined,
+    createdAt: new Date(row.created_at).getTime(),
+  };
+}
+
+async function withPhotoUrls(rows: GarmentRow[]): Promise<Garment[]> {
+  const paths = rows
+    .map((r) => r.photo_path)
+    .filter((p): p is string => Boolean(p));
+  const urls = await getPhotoUrls(paths);
+  return rows.map((row) => toGarment(row, urls));
+}
 
 export async function createGarment(
   userId: string,
   data: Omit<Garment, "id" | "createdAt" | "photoUrl" | "photoPath">,
   image: ProcessedImage | null,
 ): Promise<Garment> {
-  const garmentsRef = collection(db, "users", userId, "garments");
-  const newDocRef = doc(garmentsRef);
+  // O id é gerado aqui para a foto já ir para o caminho definitivo.
+  const id = globalThis.crypto?.randomUUID?.() ?? uuidV4();
+  const photoPath = image ? await uploadGarmentPhoto(userId, id, image) : null;
 
-  const photo = image
-    ? await uploadGarmentPhoto(userId, newDocRef.id, image)
-    : null;
+  const { data: row, error } = await supabase
+    .from("garments")
+    .insert({
+      id,
+      user_id: userId,
+      name: data.name,
+      category: data.category,
+      color: data.color,
+      styles: data.styles,
+      season: data.season,
+      photo_path: photoPath,
+    })
+    .select()
+    .single();
 
-  const newGarment: Garment = {
-    ...data,
-    id: newDocRef.id,
-    photoUrl: photo?.photoUrl ?? "",
-    ...(photo ? { photoPath: photo.photoPath } : {}),
-    createdAt: Date.now(),
-  };
-
-  try {
-    await setDoc(newDocRef, newGarment);
-  } catch (err) {
-    // Não deixa foto órfã no Storage se o documento não foi gravado.
-    if (photo) await deleteGarmentPhoto(photo.photoPath).catch(() => {});
-    throw err;
+  if (error) {
+    // Não deixa foto órfã no Storage se a peça não foi gravada.
+    if (photoPath) await deleteGarmentPhoto(photoPath).catch(() => {});
+    throw error;
   }
-  return newGarment;
+
+  const [garment] = await withPhotoUrls([row]);
+  return garment;
 }
 
 export async function listGarments(
   userId: string,
   categoryFilter?: GarmentCategory | "all",
 ): Promise<Garment[]> {
-  const garmentsRef = collection(db, "users", userId, "garments");
-  const q = query(garmentsRef, orderBy("createdAt", "desc"));
+  let query = supabase
+    .from("garments")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
 
-  const snapshot = await getDocs(q);
-  const garments: Garment[] = [];
+  if (categoryFilter && categoryFilter !== "all") {
+    query = query.eq("category", categoryFilter);
+  }
 
-  snapshot.forEach((docSnap) => {
-    const data = docSnap.data() as Garment;
-    if (
-      !categoryFilter ||
-      categoryFilter === "all" ||
-      data.category === categoryFilter
-    ) {
-      garments.push(data);
-    }
-  });
-
-  return garments;
+  const { data, error } = await query;
+  if (error) throw error;
+  return withPhotoUrls(data);
 }
 
 export async function getGarmentById(
   userId: string,
   garmentId: string,
 ): Promise<Garment | null> {
-  const docRef = doc(db, "users", userId, "garments", garmentId);
-  const snap = await getDoc(docRef);
+  const { data, error } = await supabase
+    .from("garments")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("id", garmentId)
+    .maybeSingle();
 
-  if (snap.exists()) {
-    return snap.data() as Garment;
-  }
+  if (error) throw error;
+  if (!data) return null;
 
-  return null;
+  const [garment] = await withPhotoUrls([data]);
+  return garment;
 }
 
+/** Prévia do efeito da exclusão nos looks salvos (calculada no banco). */
 export async function checkGarmentDeletionImpact(
-  userId: string,
+  _userId: string,
   garmentId: string,
 ): Promise<{
   affectedCount: number;
   updatedCount: number;
   deletedCount: number;
-  affectedOutfits: {
-    outfit: Outfit;
-    remainingIds: string[];
-    isStillComplete: boolean;
-  }[];
 }> {
-  const allGarments = await listGarments(userId);
-  const garmentsMap = new Map<string, Garment>(
-    allGarments.map((g) => [g.id, g]),
-  );
+  const { data, error } = await supabase.rpc("garment_deletion_impact", {
+    p_garment_id: garmentId,
+  });
+  if (error) throw error;
 
-  const outfitsRef = collection(db, "users", userId, "outfits");
-  const snap = await getDocs(outfitsRef);
-  const allOutfits: Outfit[] = [];
-  snap.forEach((d) => allOutfits.push(d.data() as Outfit));
-
-  const affectedOutfits = allOutfits
-    .filter((o) => o.garmentIds.includes(garmentId))
-    .map((outfit) => {
-      const remainingIds = outfit.garmentIds.filter((id) => id !== garmentId);
-      const remainingGarments = remainingIds
-        .map((id) => garmentsMap.get(id))
-        .filter((g): g is Garment => Boolean(g));
-
-      const hasTop = remainingGarments.some((g) => g.category === "top");
-      const hasBottom = remainingGarments.some((g) => g.category === "bottom");
-      const hasOnePiece = remainingGarments.some(
-        (g) => g.category === "one_piece",
-      );
-      const hasShoes = remainingGarments.some((g) => g.category === "shoes");
-
-      const isStillComplete =
-        hasShoes && (hasOnePiece || (hasTop && hasBottom));
-
-      return {
-        outfit,
-        remainingIds,
-        isStillComplete,
-      };
-    });
-
-  const updatedCount = affectedOutfits.filter(
-    (item) => item.isStillComplete,
-  ).length;
-  const deletedCount = affectedOutfits.filter(
-    (item) => !item.isStillComplete,
-  ).length;
-
+  const impact = data?.[0];
   return {
-    affectedCount: affectedOutfits.length,
-    updatedCount,
-    deletedCount,
-    affectedOutfits,
+    affectedCount: impact?.affected_count ?? 0,
+    updatedCount: impact?.updated_count ?? 0,
+    deletedCount: impact?.deleted_count ?? 0,
   };
 }
 
+/**
+ * Exclui a peça numa única transação no banco: looks que ficariam incompletos
+ * são apagados e os demais perdem a peça (RNF10). Depois remove a foto.
+ */
 export async function deleteGarmentWithCascade(
-  userId: string,
+  _userId: string,
   garmentId: string,
 ): Promise<void> {
-  const [impact, garment] = await Promise.all([
-    checkGarmentDeletionImpact(userId, garmentId),
-    getGarmentById(userId, garmentId),
-  ]);
+  const { data: photoPath, error } = await supabase.rpc("delete_garment", {
+    p_garment_id: garmentId,
+  });
+  if (error) throw error;
 
-  // Tudo numa única gravação atômica: ou a peça e os looks mudam juntos, ou nada muda (RNF10).
-  const batch = writeBatch(db);
-  for (const item of impact.affectedOutfits) {
-    const outfitDocRef = doc(db, "users", userId, "outfits", item.outfit.id);
-    if (!item.isStillComplete) {
-      batch.delete(outfitDocRef);
-    } else {
-      batch.update(outfitDocRef, { garmentIds: item.remainingIds });
-    }
-  }
-  batch.delete(doc(db, "users", userId, "garments", garmentId));
-  await batch.commit();
-
-  if (garment?.photoPath) {
-    await deleteGarmentPhoto(garment.photoPath).catch((err) =>
+  if (photoPath) {
+    await deleteGarmentPhoto(photoPath).catch((err) =>
       console.warn("[ClosetMe] Peça excluída, mas a foto não foi removida:", err),
     );
   }
+}
+
+/** Alternativa para ambientes sem crypto.randomUUID. */
+function uuidV4(): string {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
 }

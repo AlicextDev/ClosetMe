@@ -44,9 +44,7 @@ example
 /android
 
 
-# firebase
-.firebase/
-firebase-debug.log*
-firestore-debug.log*
-functions/lib/
-functions/.secret.local
+# supabase
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env

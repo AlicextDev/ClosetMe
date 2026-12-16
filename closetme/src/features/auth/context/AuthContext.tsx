@@ -1,19 +1,19 @@
-import { onAuthStateChanged } from "firebase/auth";
 import React, { createContext, useEffect, useState } from "react";
-import { auth } from "../../../lib/firebase";
+import { supabase } from "../../../lib/supabase";
 import type { AuthUser } from "../../../types";
 import {
   signOut as authSignOut,
   formatAuthUser,
   signInWithEmail,
   signUpWithEmail,
+  type SignUpResult,
 } from "../services/authService";
 
 interface AuthContextData {
   user: AuthUser | null;
   isLoading: boolean;
   signIn: (email: string, pass: string) => Promise<void>;
-  signUp: (name: string, email: string, pass: string) => Promise<void>;
+  signUp: (name: string, email: string, pass: string) => Promise<SignUpResult>;
   signOut: () => Promise<void>;
 }
 
@@ -26,17 +26,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Ouve o Firebase em tempo real e mantém a sessão persistida no celular
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      if (firebaseUser) {
-        setUser(formatAuthUser(firebaseUser));
-      } else {
-        setUser(null);
-      }
+    // Recupera a sessão salva no aparelho e acompanha login, logout e renovação do token.
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session ? formatAuthUser(data.session.user) : null);
       setIsLoading(false);
     });
 
-    return unsubscribe;
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setUser(session ? formatAuthUser(session.user) : null);
+        setIsLoading(false);
+      },
+    );
+
+    return () => listener.subscription.unsubscribe();
   }, []);
 
   async function signIn(email: string, pass: string) {
@@ -45,8 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function signUp(name: string, email: string, pass: string) {
-    const authUser = await signUpWithEmail(name, email, pass);
-    setUser(authUser);
+    return signUpWithEmail(name, email, pass);
   }
 
   async function signOut() {

@@ -1,50 +1,45 @@
-import {
-    collection,
-    deleteDoc,
-    doc,
-    getDocs,
-    orderBy,
-    query,
-    setDoc,
-} from "firebase/firestore";
-import { db } from "../../../lib/firebase";
-import type { Outfit } from "../../../types";
+import { supabase } from "../../../lib/supabase";
+import type { GarmentStyle, Occasion, Outfit } from "../../../types";
 
 export async function saveOutfit(
-  userId: string,
+  _userId: string,
   data: Omit<Outfit, "id" | "createdAt">,
 ): Promise<Outfit> {
-  const outfitsRef = collection(db, "users", userId, "outfits");
-  const newDocRef = doc(outfitsRef);
+  // Grava o look e suas peças numa única transação (função save_outfit no banco).
+  const { data: id, error } = await supabase.rpc("save_outfit", {
+    p_occasion: data.occasion,
+    p_style: data.style,
+    p_garment_ids: data.garmentIds,
+  });
+  if (error) throw error;
 
-  const newOutfit: Outfit = {
-    ...data,
-    id: newDocRef.id,
-    createdAt: Date.now(),
-  };
-
-  await setDoc(newDocRef, newOutfit);
-  return newOutfit;
+  return { ...data, id, createdAt: Date.now() };
 }
 
 export async function listSavedOutfits(userId: string): Promise<Outfit[]> {
-  const outfitsRef = collection(db, "users", userId, "outfits");
-  const q = query(outfitsRef, orderBy("createdAt", "desc"));
+  const { data, error } = await supabase
+    .from("outfits")
+    .select("id, occasion, style, created_at, outfit_garments(garment_id, position)")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
 
-  const snapshot = await getDocs(q);
-  const outfits: Outfit[] = [];
+  if (error) throw error;
 
-  snapshot.forEach((docSnap) => {
-    outfits.push(docSnap.data() as Outfit);
-  });
-
-  return outfits;
+  return data.map((row) => ({
+    id: row.id,
+    occasion: row.occasion as Occasion,
+    style: row.style as GarmentStyle,
+    garmentIds: [...row.outfit_garments]
+      .sort((a, b) => a.position - b.position)
+      .map((item) => item.garment_id),
+    createdAt: new Date(row.created_at).getTime(),
+  }));
 }
 
 export async function deleteSavedOutfit(
-  userId: string,
+  _userId: string,
   outfitId: string,
 ): Promise<void> {
-  const docRef = doc(db, "users", userId, "outfits", outfitId);
-  await deleteDoc(docRef);
+  const { error } = await supabase.from("outfits").delete().eq("id", outfitId);
+  if (error) throw error;
 }

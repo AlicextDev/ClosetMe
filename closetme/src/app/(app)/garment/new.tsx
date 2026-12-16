@@ -142,7 +142,7 @@ export default function NewGarmentScreen() {
 
       router.back();
     } catch (err: any) {
-      console.warn("[ClosetMe] Erro ao salvar peça no Firestore:", err);
+      console.warn("[ClosetMe] Erro ao salvar peça:", err);
       Alert.alert(
         "Erro ao salvar",
         err?.message || "Não foi possível salvar a peça. Tente novamente.",

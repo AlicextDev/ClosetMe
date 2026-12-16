@@ -1,11 +1,10 @@
-import { functions } from "@/lib/firebase";
+import { supabase } from "@/lib/supabase";
 import type {
   GarmentCategory,
   GarmentColor,
   GarmentSeason,
   GarmentStyle,
 } from "@/types";
-import { httpsCallable } from "firebase/functions";
 
 export interface DetectedGarmentAttributes {
   name: string;
@@ -21,23 +20,20 @@ export interface ImagePayload {
   data: string;
 }
 
-const analyzeGarment = httpsCallable<
-  ImagePayload,
-  DetectedGarmentAttributes | null
->(functions, "analyzeGarment");
-
 /**
- * Pede à Cloud Function `analyzeGarment` (Gemini no servidor) os atributos da peça.
+ * Pede à Edge Function `analyze-garment` (Gemini no servidor) os atributos da peça.
  * Retorna null se a análise falhar; o usuário segue preenchendo manualmente.
  */
 export async function identifyGarmentFromImage(
   image: ImagePayload,
 ): Promise<DetectedGarmentAttributes | null> {
-  try {
-    const result = await analyzeGarment(image);
-    return result.data;
-  } catch (err) {
-    console.warn("[ClosetMe] Falha ao analisar a peça com IA:", err);
+  const { data, error } = await supabase.functions.invoke<{
+    result: DetectedGarmentAttributes | null;
+  }>("analyze-garment", { body: image });
+
+  if (error) {
+    console.warn("[ClosetMe] Falha ao analisar a peça com IA:", error);
     return null;
   }
+  return data?.result ?? null;
 }
