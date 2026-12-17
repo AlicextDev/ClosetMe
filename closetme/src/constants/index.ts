@@ -39,10 +39,19 @@ export const COLORS: { id: GarmentColor; label: string; hex: string }[] = [
   { id: "black", label: "Preta", hex: "#1C1C1E" },
   { id: "white", label: "Branca", hex: "#FFFFFF" },
   { id: "gray", label: "Cinza", hex: "#8E8E93" },
-  { id: "blue", label: "Azul", hex: "#2F80ED" },
+  { id: "beige", label: "Bege", hex: "#D8C3A5" },
+  { id: "brown", label: "Marrom", hex: "#8B5A2B" },
+  { id: "red", label: "Vermelha", hex: "#D64541" },
+  { id: "orange", label: "Laranja", hex: "#F2994A" },
+  { id: "yellow", label: "Amarela", hex: "#F2C94C" },
   { id: "green", label: "Verde", hex: "#27AE60" },
+  { id: "blue", label: "Azul", hex: "#2F80ED" },
+  { id: "purple", label: "Roxa", hex: "#9B51E0" },
   { id: "pink", label: "Rosa", hex: "#E75480" },
 ];
+
+/** Sugestões rápidas de tamanho; o campo também aceita texto livre. */
+export const SIZE_SUGGESTIONS = ["PP", "P", "M", "G", "GG", "Único"];
 
 // Proposta inicial de combinação de estilos por ocasião
 export const OCCASION_STYLE_RULES: Record<Occasion, GarmentStyle[]> = {
@@ -51,4 +60,10 @@ export const OCCASION_STYLE_RULES: Record<Occasion, GarmentStyle[]> = {
   study: ["casual", "minimalist", "sporty"],
 };
 
-export const NEUTRAL_COLORS: GarmentColor[] = ["black", "white", "gray"];
+export const NEUTRAL_COLORS: GarmentColor[] = [
+  "black",
+  "white",
+  "gray",
+  "beige",
+  "brown",
+];
