@@ -19,6 +19,7 @@ import {
 } from "@/features/wardrobe/services/imageService";
 import { colors, radii, retroShadow, spacing, typography } from "@/theme";
 import type { Garment } from "@/types";
+import { measureAsync, TRY_ON_TARGET_MS } from "@/lib/performance";
 import { Feather } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -51,6 +52,7 @@ export default function TryOnScreen() {
   const [aiGarmentId, setAiGarmentId] = useState<string | null>(null);
   const [overlayIds, setOverlayIds] = useState<string[]>(preselected);
   const [resultUri, setResultUri] = useState<string | null>(null);
+  const [resultSeconds, setResultSeconds] = useState<number | null>(null);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savingConsent, setSavingConsent] = useState(false);
@@ -113,7 +115,13 @@ export default function TryOnScreen() {
     try {
       setGenerating(true);
       setError(null);
-      setResultUri(await runAiTryOn(person.payload, aiGarmentId));
+      const { result, ms } = await measureAsync(
+        "Provador com IA",
+        () => runAiTryOn(person.payload, aiGarmentId),
+        TRY_ON_TARGET_MS,
+      );
+      setResultUri(result);
+      setResultSeconds(Math.round(ms / 1000));
     } catch (err: any) {
       setError(err?.message ?? "Não foi possível gerar o provador.");
     } finally {
@@ -262,7 +270,14 @@ export default function TryOnScreen() {
             )}
 
             {resultUri ? (
-              <Image source={{ uri: resultUri }} style={styles.result} />
+              <>
+                <Image source={{ uri: resultUri }} style={styles.result} />
+                {resultSeconds !== null ? (
+                  <Text style={[styles.caption, styles.timing]}>
+                    Gerado em {resultSeconds} s
+                  </Text>
+                ) : null}
+              </>
             ) : person ? (
               <Image source={{ uri: person.uri }} style={styles.result} />
             ) : null}
@@ -429,6 +444,7 @@ const styles = StyleSheet.create({
     resizeMode: "cover",
     backgroundColor: colors.surfaceAlt,
   },
+  timing: { textAlign: "center", marginTop: spacing.sm },
   generating: {
     alignItems: "center",
     gap: spacing.sm,

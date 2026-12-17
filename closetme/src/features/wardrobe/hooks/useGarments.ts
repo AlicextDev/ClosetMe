@@ -1,5 +1,6 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
+import { markStartupComplete } from "../../../lib/performance";
 import type { Garment } from "../../../types";
 import { useAuth } from "../../auth/hooks/useAuth";
 import {
@@ -36,6 +37,7 @@ export function useGarments() {
       setError(true);
     } finally {
       setLoading(false);
+      markStartupComplete("guarda-roupa carregado");
     }
   }, [user]);
 

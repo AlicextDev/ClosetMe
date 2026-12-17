@@ -5,7 +5,8 @@ import { translateAuthError } from "@/features/auth/services/authService";
 import { colors, radii, retroShadow, spacing, typography } from "@/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useState } from "react";
+import { markStartupComplete } from "@/lib/performance";
+import { useEffect, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -19,6 +20,10 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function SignInScreen() {
+  useEffect(() => {
+    markStartupComplete("tela de login");
+  }, []);
+
   const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
