@@ -18,7 +18,7 @@ import {
 import type { Garment, GarmentCategory, GarmentStyle, Occasion } from "@/types";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -64,8 +64,8 @@ function AnimatedOutfitItem({
   hasError: boolean;
   onImageError: () => void;
 }) {
-  const translateY = useRef(new Animated.Value(-24)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [translateY] = useState(() => new Animated.Value(-24));
+  const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     Animated.parallel([
