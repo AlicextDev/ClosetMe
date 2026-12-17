@@ -60,3 +60,18 @@ npx supabase gen types typescript --project-id <id-do-projeto> > src/types/datab
 
 - `npm start`: inicia o Expo.
 - `npm run lint`: ESLint.
+- `npm run typecheck`: checagem de tipos do TypeScript.
+- `npm test`: testes automatizados (Vitest).
+
+## Testes
+
+`npm test` roda duas suítes, sem precisar de conta nem internet:
+
+- **Unidade** (`tests/unit`): busca e filtros do guarda-roupa, recomendação de looks
+  (preferências, cores evitadas, ocasiões personalizadas) e looks da semana.
+- **Banco** (`tests/db`): aplica todas as migrações num Postgres em memória
+  ([PGlite](https://pglite.dev)) e confere as regras de segurança: cada usuário só acessa os
+  próprios dados, validações, limites (20 ocasiões, 5 provas com IA por dia), consentimento do
+  provador e exclusão completa da conta.
+
+Os testes também rodam no GitHub Actions a cada push e pull request.
