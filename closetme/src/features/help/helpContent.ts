@@ -107,8 +107,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       "Na aba Looks, toque em Provador virtual (ou em Provar este look numa sugestão).",
       "Na primeira vez, leia e aceite a autorização de uso da sua imagem.",
       "Escolha uma foto sua: de frente, com boa luz, corpo inteiro ou da cintura para cima.",
-      "Com IA: escolha uma peça de cima e toque em Provar com IA. Aguarde cerca de 30 segundos.",
-      "Sem IA: marque as peças, arraste cada uma até o lugar certo e use + e − para ajustar o tamanho.",
+      "Com IA: escolha uma peça de cima e toque em Provar com IA. Aguarde cerca de 30 segundos; as etapas aparecem na tela. No resultado, arraste a alça para comparar com a foto original.",
+      "Sem IA: marque as peças e arraste cada uma até o lugar certo. Faça pinça para mudar o tamanho e gire com dois dedos, ou toque na peça e use os botões de tamanho, giro e voltar ao lugar.",
     ],
     tips: [
       "O modo com IA veste só peças de cima e permite 5 provas por dia.",
