@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/Button";
 import { TartanCard } from "@/components/ui/TartanCard";
-import { CATEGORIES, OCCASIONS, STYLES } from "@/constants";
+import { CATEGORIES, STYLES } from "@/constants";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { saveOutfit } from "@/features/outfits/services/outfitService";
+import {
+  getOutfitOccasionLabel,
+  saveOutfit,
+} from "@/features/outfits/services/outfitService";
 import { getGarmentById } from "@/features/wardrobe/services/garmentService";
 import {
   colors,
@@ -121,15 +124,19 @@ function AnimatedOutfitItem({
 export default function OutfitSuggestionScreen() {
   const { user } = useAuth();
   const params = useLocalSearchParams<{
-    occasion: Occasion;
+    occasion: Occasion | "custom";
+    occasionName?: string;
+    customOccasionId?: string;
     style: GarmentStyle;
     garmentIds: string;
+    /** "1" quando a tela foi aberta a partir de um look já salvo. */
+    alreadySaved?: string;
   }>();
 
   const [garments, setGarments] = useState<Garment[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(params.alreadySaved === "1");
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -176,7 +183,11 @@ export default function OutfitSuggestionScreen() {
     try {
       setSaving(true);
       await saveOutfit(user.uid, {
-        occasion: params.occasion || "work",
+        occasion:
+          params.occasion && params.occasion !== "custom"
+            ? params.occasion
+            : "work",
+        customOccasionId: params.customOccasionId || undefined,
         style: params.style || "casual",
         garmentIds: params.garmentIds ? params.garmentIds.split(",") : [],
       });
@@ -186,15 +197,20 @@ export default function OutfitSuggestionScreen() {
       if (Platform.OS === "web") {
         window.alert("Não foi possível salvar o look. Tente novamente.");
       } else {
-        Alert.alert("Erro ao salvar", "Não foi possível salvar o look. Tente novamente.");
+        Alert.alert(
+          "Erro ao salvar",
+          "Não foi possível salvar o look. Tente novamente.",
+        );
       }
     } finally {
       setSaving(false);
     }
   }
 
-  const occasionLabel =
-    OCCASIONS.find((o) => o.id === params.occasion)?.label || params.occasion;
+  const occasionLabel = getOutfitOccasionLabel({
+    occasion: params.occasion || "work",
+    occasionName: params.occasionName,
+  });
   const styleLabel =
     STYLES.find((s) => s.id === params.style)?.label || params.style;
 
@@ -273,6 +289,18 @@ export default function OutfitSuggestionScreen() {
             onPress={handleSaveOutfit}
             loading={saving}
             style={styles.saveButton}
+          />
+          <Button
+            title="Provar este look"
+            variant="secondary"
+            icon="human-handsup"
+            onPress={() =>
+              router.push({
+                pathname: "/tryon" as any,
+                params: { garmentIds: params.garmentIds ?? "" },
+              })
+            }
+            style={styles.tryOnButton}
           />
         </ScrollView>
       </View>
@@ -401,6 +429,9 @@ const styles = StyleSheet.create({
     ...typography.scale.small,
     color: colors.text.primary,
     lineHeight: 20,
+  },
+  tryOnButton: {
+    marginTop: spacing.md,
   },
   saveButton: {
     marginTop: spacing.sm,

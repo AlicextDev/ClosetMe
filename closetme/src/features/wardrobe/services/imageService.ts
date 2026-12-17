@@ -125,13 +125,23 @@ export async function deleteGarmentPhoto(photoPath: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function pickImageFromGallery(): Promise<string | null> {
+/** Opções de recorte: peças usam quadrado; o provador usa retrato (3:4). */
+export interface PickImageOptions {
+  aspect?: [number, number];
+  /** Complemento da mensagem de permissão, ex.: "a imagem da peça". */
+  subject?: string;
+}
+
+export async function pickImageFromGallery(
+  options: PickImageOptions = {},
+): Promise<string | null> {
+  const { aspect = [1, 1], subject = "a imagem da peça" } = options;
   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
   if (status !== "granted") {
     Alert.alert(
       "Permissão necessária",
-      "Precisamos de acesso às suas fotos para você escolher a imagem da peça.",
+      `Precisamos de acesso às suas fotos para você escolher ${subject}.`,
     );
     return null;
   }
@@ -139,7 +149,7 @@ export async function pickImageFromGallery(): Promise<string | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
     allowsEditing: true,
-    aspect: [1, 1],
+    aspect,
     quality: 0.8,
   });
 
@@ -150,20 +160,23 @@ export async function pickImageFromGallery(): Promise<string | null> {
   return null;
 }
 
-export async function takePhotoWithCamera(): Promise<string | null> {
+export async function takePhotoWithCamera(
+  options: PickImageOptions = {},
+): Promise<string | null> {
+  const { aspect = [1, 1], subject = "a imagem da peça" } = options;
   const { status } = await ImagePicker.requestCameraPermissionsAsync();
 
   if (status !== "granted") {
     Alert.alert(
       "Permissão necessária",
-      "Precisamos de acesso à sua câmera para você fotografar a peça.",
+      `Precisamos de acesso à sua câmera para você fotografar ${subject}.`,
     );
     return null;
   }
 
   const result = await ImagePicker.launchCameraAsync({
     allowsEditing: true,
-    aspect: [1, 1],
+    aspect,
     quality: 0.8,
   });
 

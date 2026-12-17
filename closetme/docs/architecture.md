@@ -24,7 +24,7 @@ O ClosetMe adota uma arquitetura modular que separa claramente rotas, regras de 
 * **`src/constants/`**: Categorias, cores, estilos e regras de recomendação.
 
 * **`supabase/migrations/`**: Esquema do banco em SQL (tabelas, regras RLS, funções e bucket de fotos).
-* **`supabase/functions/`**: Edge Functions de IA (`analyze-garment` e `remove-garment-background`).
+* **`supabase/functions/`**: Edge Functions: IA (`analyze-garment` e `remove-garment-background`) provador virtual (`virtual-try-on`) e exclusão de conta (`delete-account`).
 
 ---
 
@@ -33,8 +33,10 @@ O ClosetMe adota uma arquitetura modular que separa claramente rotas, regras de 
 | Tabela | Conteúdo |
 | :--- | :--- |
 | `garments` | Peças do usuário. A foto fica no Storage; a tabela guarda só `photo_path`. |
-| `outfits` | Looks salvos (ocasião e estilo). |
+| `outfits` | Looks salvos (ocasião e estilo). Com ocasião personalizada, guarda também o nome dela (`occasion_name`). |
 | `outfit_garments` | Peças de cada look, na ordem (`position`). |
+| `user_preferences` | Estilos e cores favoritos, cores evitadas e aviso semanal (uma linha por usuário). |
+| `custom_occasions` | Ocasiões criadas pelo usuário, com os estilos que combinam (até 20). |
 | `private.ai_usage` | Contador diário de chamadas de IA por usuário (não acessível pelo app). |
 
 Funções chamadas pelo app (`supabase.rpc`):
@@ -43,7 +45,30 @@ Funções chamadas pelo app (`supabase.rpc`):
 * `garment_deletion_impact`: prévia de quantos looks serão atualizados ou apagados ao excluir uma peça.
 * `delete_garment`: exclui a peça numa única transação; looks que ficariam incompletos (sem calçado, ou sem peça inteira / parte de cima + parte de baixo) são apagados.
 
-Excluir o usuário em `auth.users` apaga em cascata todas as peças, looks e contadores dele.
+Excluir o usuário em `auth.users` apaga em cascata todas as peças, looks, preferências, ocasiões e contadores dele. A Edge Function `delete-account` confere a senha, apaga as fotos do Storage e então exclui o usuário (RF28 / LGPD).
+
+### Looks da semana (RF25)
+
+`weeklyLooksService` monta um look por dia (segunda a domingo) a partir das peças, das
+preferências e das ocasiões do usuário. A escolha usa um sorteio com semente
+(usuário + semana): os looks ficam iguais durante a semana e mudam na seguinte, sem precisar
+de tabela no banco. O aviso é uma notificação local (`expo-notifications`) agendada toda
+segunda às 9h quando "Looks da semana" está ligado nas preferências; tocar nela abre
+`/outfit/weekly`. Não há servidor de push, e no navegador (web) não há aviso.
+
+### Provador virtual (RF20–RF24)
+
+Dois modos na tela `/tryon`:
+
+* **Com IA:** a Edge Function `virtual-try-on` confere o consentimento e a cota diária
+  (`consume_try_on_quota`, 5 por dia), põe a foto da peça sobre fundo branco e chama o modelo
+  aberto **IDM-VTON** no Hugging Face (Space `yisol/IDM-VTON`, GPU gratuita; licença não
+  comercial). Veste peças de cima e leva cerca de 30 s.
+* **Sem IA:** as fotos das peças (já sem fundo) ficam sobre a foto do usuário, que arrasta e
+  redimensiona. Funciona com qualquer peça, sem custo e sem a foto sair do aparelho.
+
+Privacidade (RNF14 / LGPD): o consentimento fica em `user_preferences.try_on_consent_at` e pode ser
+retirado nas Preferências. A foto pessoal e o resultado **não são guardados** pelo ClosetMe.
 
 ---
 

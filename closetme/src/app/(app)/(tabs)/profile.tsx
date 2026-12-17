@@ -1,10 +1,38 @@
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { colors, radii, retroShadow, spacing, typography } from "@/theme";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Alert, Platform, StyleSheet, Text, View } from "react-native";
+import type React from "react";
+import {
+  Alert,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+const MENU: {
+  route: string;
+  title: string;
+  subtitle: string;
+  icon: React.ComponentProps<typeof Feather>["name"];
+}[] = [
+  {
+    route: "/settings/preferences",
+    title: "Preferências",
+    subtitle: "Estilos e cores que você gosta ou evita",
+    icon: "sliders",
+  },
+  {
+    route: "/settings/occasions",
+    title: "Minhas ocasiões",
+    subtitle: "Crie ocasiões além de trabalho, passeio e estudo",
+    icon: "calendar",
+  },
+];
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
@@ -55,12 +83,38 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {MENU.map((item) => (
+          <Pressable
+            key={item.route}
+            onPress={() => router.push(item.route as any)}
+            style={styles.menuItem}
+            accessibilityRole="button"
+          >
+            <Feather name={item.icon} size={20} color={colors.text.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.menuTitle}>{item.title}</Text>
+              <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
+            </View>
+            <Feather
+              name="chevron-right"
+              size={20}
+              color={colors.text.secondary}
+            />
+          </Pressable>
+        ))}
+
         <View style={styles.footer}>
           <Button
             title="Sair da conta"
-            variant="danger"
+            variant="secondary"
             onPress={handleSignOut}
           />
+          <Pressable
+            onPress={() => router.push("/settings/delete-account" as any)}
+            style={styles.deleteLink}
+          >
+            <Text style={styles.deleteText}>Excluir conta</Text>
+          </Pressable>
         </View>
       </View>
     </SafeAreaView>
@@ -94,8 +148,38 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     borderWidth: 2,
     borderColor: colors.borderRetro,
-    marginBottom: spacing.xxxl,
+    marginBottom: spacing.xl,
     ...retroShadow.soft,
+  },
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radii.card,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
+    backgroundColor: colors.surface,
+    marginBottom: spacing.md,
+  },
+  menuTitle: {
+    ...typography.scale.button,
+    color: colors.text.primary,
+  },
+  menuSubtitle: {
+    ...typography.scale.caption,
+    color: colors.text.secondary,
+    marginTop: 2,
+  },
+  deleteLink: {
+    alignSelf: "center",
+    padding: spacing.md,
+    marginTop: spacing.sm,
+  },
+  deleteText: {
+    ...typography.scale.small,
+    color: colors.semantic.error.text,
+    textDecorationLine: "underline",
   },
   avatar: {
     width: 64,

@@ -1,5 +1,5 @@
-import { NEUTRAL_COLORS, OCCASION_STYLE_RULES, STYLES } from "@/constants";
-import type { Garment, GarmentStyle, Occasion } from "@/types";
+import { NEUTRAL_COLORS, STYLES } from "@/constants";
+import type { Garment, GarmentStyle, UserPreferences } from "@/types";
 
 export interface RecommendationResult {
   success: boolean;
@@ -8,46 +8,71 @@ export interface RecommendationResult {
   message?: string;
 }
 
-function pickRandom<T>(items: T[]): T {
-  const index = Math.floor(Math.random() * items.length);
-  return items[index];
+type Random = () => number;
+
+/** Peças com cor ou estilo favoritos têm 3x mais chance de serem escolhidas. */
+function weightedPick(
+  items: Garment[],
+  prefs: UserPreferences | undefined,
+  random: Random,
+): Garment {
+  const weights = items.map((g) => {
+    if (!prefs) return 1;
+    const favorite =
+      prefs.favoriteColors.includes(g.color) ||
+      g.styles.some((s) => prefs.favoriteStyles.includes(s));
+    return favorite ? 3 : 1;
+  });
+  const total = weights.reduce((a, b) => a + b, 0);
+  let roll = random() * total;
+  for (let i = 0; i < items.length; i++) {
+    roll -= weights[i];
+    if (roll < 0) return items[i];
+  }
+  return items[items.length - 1];
 }
 
+/**
+ * Gera um look com as peças do usuário (RF15).
+ * - occasionStyles: estilos que combinam com a ocasião (padrão ou personalizada);
+ * - preferences (RF14): cores evitadas ficam de fora sempre que houver
+ *   alternativa, e cores/estilos favoritos são priorizados.
+ */
 export function generateOutfitRecommendation(
   garments: Garment[],
-  occasion: Occasion,
+  occasionStyles: GarmentStyle[],
   chosenStyle: GarmentStyle,
+  preferences?: UserPreferences,
+  random: Random = Math.random,
 ): RecommendationResult {
   const styleLabel =
     STYLES.find((s) => s.id === chosenStyle)?.label || chosenStyle;
-  const occasionPreferredStyles = OCCASION_STYLE_RULES[occasion] || [];
 
   // Toda peça que possuir o estilo escolhido pode ser utilizada
   const eligibleGarments = garments.filter((g) =>
     g.styles.includes(chosenStyle),
   );
 
-  // Prioriza peças que também tenham afinidade com a ocasião, mas aceita todas do estilo escolhido
+  const avoided = preferences?.avoidedColors ?? [];
   const prioritize = (list: Garment[]) => {
-    const preferred = list.filter((g) =>
-      g.styles.some((s) => occasionPreferredStyles.includes(s)),
+    // Cores evitadas só entram se não houver outra opção.
+    const withoutAvoided = list.filter((g) => !avoided.includes(g.color));
+    const base = withoutAvoided.length > 0 ? withoutAvoided : list;
+    // Prefere peças com afinidade com a ocasião, mas aceita todas do estilo.
+    const preferred = base.filter((g) =>
+      g.styles.some((s) => occasionStyles.includes(s)),
     );
-    return preferred.length > 0 ? preferred : list;
+    return preferred.length > 0 ? preferred : base;
   };
 
-  const tops = prioritize(eligibleGarments.filter((g) => g.category === "top"));
-  const bottoms = prioritize(
-    eligibleGarments.filter((g) => g.category === "bottom"),
-  );
-  const onePieces = prioritize(
-    eligibleGarments.filter((g) => g.category === "one_piece"),
-  );
-  const shoes = prioritize(
-    eligibleGarments.filter((g) => g.category === "shoes"),
-  );
-  const accessories = prioritize(
-    eligibleGarments.filter((g) => g.category === "accessory"),
-  );
+  const byCategory = (cat: Garment["category"]) =>
+    prioritize(eligibleGarments.filter((g) => g.category === cat));
+
+  const tops = byCategory("top");
+  const bottoms = byCategory("bottom");
+  const onePieces = byCategory("one_piece");
+  const shoes = byCategory("shoes");
+  const accessories = byCategory("accessory");
 
   if (shoes.length === 0) {
     return {
@@ -76,15 +101,16 @@ export function generateOutfitRecommendation(
     };
   }
 
-  const selectedShoes = pickRandom(shoes);
+  const pick = (list: Garment[]) => weightedPick(list, preferences, random);
+  const selectedShoes = pick(shoes);
   const outfitGarments: Garment[] = [];
 
-  const useOnePiece = hasOnePiece && (!hasTopAndBottom || Math.random() < 0.4);
+  const useOnePiece = hasOnePiece && (!hasTopAndBottom || random() < 0.4);
 
   if (useOnePiece) {
-    outfitGarments.push(pickRandom(onePieces), selectedShoes);
+    outfitGarments.push(pick(onePieces), selectedShoes);
   } else {
-    const chosenTop = pickRandom(tops);
+    const chosenTop = pick(tops);
 
     const compatibleBottoms = NEUTRAL_COLORS.includes(chosenTop.color)
       ? bottoms
@@ -93,16 +119,15 @@ export function generateOutfitRecommendation(
             b.color === chosenTop.color || NEUTRAL_COLORS.includes(b.color),
         );
 
-    const chosenBottom =
-      compatibleBottoms.length > 0
-        ? pickRandom(compatibleBottoms)
-        : pickRandom(bottoms);
-
-    outfitGarments.push(chosenTop, chosenBottom, selectedShoes);
+    outfitGarments.push(
+      chosenTop,
+      pick(compatibleBottoms.length > 0 ? compatibleBottoms : bottoms),
+      selectedShoes,
+    );
   }
 
   if (accessories.length > 0) {
-    outfitGarments.push(pickRandom(accessories));
+    outfitGarments.push(pick(accessories));
   }
 
   return {

@@ -6,3 +6,9 @@ verify_jwt = true
 
 [functions.remove-garment-background]
 verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.virtual-try-on]
+verify_jwt = true

@@ -1,6 +1,13 @@
 import { Button } from "@/components/ui/Button";
-import { OCCASIONS, STYLES } from "@/constants";
+import { Chip } from "@/components/ui/Chip";
+import { OCCASION_STYLE_RULES, OCCASIONS, STYLES } from "@/constants";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { generateOutfitRecommendation } from "@/features/outfits/services/recommendationService";
+import { listCustomOccasions } from "@/features/profile/services/occasionService";
+import {
+  DEFAULT_PREFERENCES,
+  getPreferences,
+} from "@/features/profile/services/preferencesService";
 import { useGarments } from "@/features/wardrobe/hooks/useGarments";
 import {
   colors,
@@ -10,25 +17,63 @@ import {
   touchTargets,
   typography,
 } from "@/theme";
-import type { GarmentStyle, Occasion } from "@/types";
+import type {
+  CustomOccasion,
+  GarmentStyle,
+  Occasion,
+  UserPreferences,
+} from "@/types";
 import { Feather } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function LooksScreen() {
+  const { user } = useAuth();
   const { garments } = useGarments();
-  const [selectedOccasion, setSelectedOccasion] = useState<Occasion | null>(
-    "work",
-  );
+  const [customOccasions, setCustomOccasions] = useState<CustomOccasion[]>([]);
+  const [preferences, setPreferences] =
+    useState<UserPreferences>(DEFAULT_PREFERENCES);
+  // Ocasião padrão ("work") ou personalizada ("custom:<id>").
+  const [selectedOccasion, setSelectedOccasion] = useState<string>("work");
   const [selectedStyle, setSelectedStyle] = useState<GarmentStyle | null>(
     "casual",
   );
   const [missingMessage, setMissingMessage] = useState<string | null>(null);
 
-  function handleSelectOccasion(occ: Occasion) {
-    setSelectedOccasion(occ);
+  // Recarrega ocasiões e preferências ao voltar do Perfil.
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) return;
+      let active = true;
+      Promise.all([listCustomOccasions(user.uid), getPreferences(user.uid)])
+        .then(([occasions, prefs]) => {
+          if (!active) return;
+          setCustomOccasions(occasions);
+          setPreferences(prefs);
+          // Se a ocasião escolhida foi apagada, volta para "Trabalho".
+          setSelectedOccasion((current) =>
+            current.startsWith("custom:") &&
+            !occasions.some((o) => `custom:${o.id}` === current)
+              ? "work"
+              : current,
+          );
+        })
+        .catch((err) =>
+          console.warn(
+            "[ClosetMe] Erro ao carregar ocasiões/preferências:",
+            err,
+          ),
+        );
+      return () => {
+        active = false;
+      };
+    }, [user]),
+  );
+
+  function handleSelectOccasion(key: string) {
+    setSelectedOccasion(key);
     setMissingMessage(null);
   }
 
@@ -38,17 +83,24 @@ export default function LooksScreen() {
   }
 
   function handleGenerate() {
-    if (!selectedOccasion || !selectedStyle) {
-      setMissingMessage(
-        "Selecione uma ocasião e um estilo para montar o look.",
-      );
+    if (!selectedStyle) {
+      setMissingMessage("Selecione um estilo para montar o look.");
       return;
     }
 
+    const custom = selectedOccasion.startsWith("custom:")
+      ? customOccasions.find((o) => `custom:${o.id}` === selectedOccasion)
+      : undefined;
+    const occasion = (custom ? "work" : selectedOccasion) as Occasion;
+    const occasionStyles = custom
+      ? custom.styles
+      : OCCASION_STYLE_RULES[occasion] || [];
+
     const result = generateOutfitRecommendation(
       garments,
-      selectedOccasion,
+      occasionStyles,
       selectedStyle,
+      preferences,
     );
 
     if (!result.success) {
@@ -59,11 +111,13 @@ export default function LooksScreen() {
     }
 
     setMissingMessage(null);
-    const garmentIds = (result.garments || []).map((g: any) => g.id).join(",");
+    const garmentIds = (result.garments || []).map((g) => g.id).join(",");
     router.push({
       pathname: "/outfit/suggestion" as any,
       params: {
-        occasion: selectedOccasion,
+        occasion: custom ? "custom" : occasion,
+        occasionName: custom?.name ?? "",
+        customOccasionId: custom?.id ?? "",
         style: selectedStyle,
         garmentIds,
       },
@@ -79,6 +133,7 @@ export default function LooksScreen() {
             hitSlop={8}
             onPress={() => router.push("/outfit/saved" as any)}
             style={styles.heartButton}
+            accessibilityLabel="Looks salvos"
           >
             <Feather name="heart" size={22} color={colors.accent.default} />
           </Pressable>
@@ -88,27 +143,66 @@ export default function LooksScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          <Pressable
+            onPress={() => router.push("/outfit/weekly" as any)}
+            style={styles.weeklyCard}
+            accessibilityRole="button"
+          >
+            <Feather name="calendar" size={22} color={colors.text.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.weeklyTitle}>Looks da semana</Text>
+              <Text style={styles.weeklySubtitle}>
+                Uma sugestão para cada dia, pronta toda segunda.
+              </Text>
+            </View>
+            <Feather
+              name="chevron-right"
+              size={20}
+              color={colors.text.secondary}
+            />
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push("/tryon" as any)}
+            style={[styles.weeklyCard, styles.tryOnCard]}
+            accessibilityRole="button"
+          >
+            <Feather name="user" size={22} color={colors.text.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.weeklyTitle}>Provador virtual</Text>
+              <Text style={styles.weeklySubtitle}>
+                Veja as peças em você, com ou sem IA.
+              </Text>
+            </View>
+            <Feather
+              name="chevron-right"
+              size={20}
+              color={colors.text.secondary}
+            />
+          </Pressable>
+
           <Text style={styles.sectionTitle}>Para qual ocasião?</Text>
           <View style={styles.chipsRow}>
-            {OCCASIONS.map((occ) => {
-              const isSelected = selectedOccasion === occ.id;
-              return (
-                <Pressable
-                  key={occ.id}
-                  onPress={() => handleSelectOccasion(occ.id)}
-                  style={[styles.chip, isSelected && styles.chipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      isSelected && styles.chipTextActive,
-                    ]}
-                  >
-                    {occ.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {OCCASIONS.map((occ) => (
+              <Chip
+                key={occ.id}
+                label={occ.label}
+                selected={selectedOccasion === occ.id}
+                onPress={() => handleSelectOccasion(occ.id)}
+              />
+            ))}
+            {customOccasions.map((occ) => (
+              <Chip
+                key={occ.id}
+                label={occ.name}
+                selected={selectedOccasion === `custom:${occ.id}`}
+                onPress={() => handleSelectOccasion(`custom:${occ.id}`)}
+              />
+            ))}
+            <Chip
+              label="+ Nova ocasião"
+              onPress={() => router.push("/settings/occasions" as any)}
+            />
           </View>
 
           <Text style={styles.sectionTitle}>Qual estilo?</Text>
@@ -194,6 +288,31 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.screenPadding,
     paddingBottom: spacing.huge,
+  },
+  weeklyCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radii.card,
+    borderWidth: 2,
+    borderColor: colors.borderRetro,
+    backgroundColor: colors.primary.default,
+    marginBottom: spacing.xxl,
+    ...retroShadow.soft,
+  },
+  tryOnCard: {
+    backgroundColor: colors.surface,
+    marginTop: -spacing.lg,
+  },
+  weeklyTitle: {
+    ...typography.scale.button,
+    color: colors.text.primary,
+  },
+  weeklySubtitle: {
+    ...typography.scale.caption,
+    color: colors.text.secondary,
+    marginTop: 2,
   },
   sectionTitle: {
     ...typography.scale.title2,
