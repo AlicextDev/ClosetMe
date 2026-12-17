@@ -4,7 +4,10 @@ import { Chip } from "@/components/ui/Chip";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { CATEGORIES } from "@/constants";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { BeforeAfter } from "@/features/tryon/components/BeforeAfter";
+import { GeneratingProgress } from "@/features/tryon/components/GeneratingProgress";
 import { OverlayCanvas } from "@/features/tryon/components/OverlayCanvas";
+import { haptics } from "@/lib/haptics";
 import {
   AI_TRY_ON_CATEGORIES,
   getTryOnConsent,
@@ -122,8 +125,10 @@ export default function TryOnScreen() {
       );
       setResultUri(result);
       setResultSeconds(Math.round(ms / 1000));
+      haptics.success();
     } catch (err: any) {
       setError(err?.message ?? "Não foi possível gerar o provador.");
+      haptics.warning();
     } finally {
       setGenerating(false);
     }
@@ -269,9 +274,9 @@ export default function TryOnScreen() {
               </ScrollView>
             )}
 
-            {resultUri ? (
+            {resultUri && person ? (
               <>
-                <Photo source={{ uri: resultUri }} style={styles.result} />
+                <BeforeAfter beforeUri={person.uri} afterUri={resultUri} />
                 {resultSeconds !== null ? (
                   <Text style={[styles.caption, styles.timing]}>
                     Gerado em {resultSeconds} s
@@ -283,12 +288,7 @@ export default function TryOnScreen() {
             ) : null}
 
             {generating ? (
-              <View style={styles.generating}>
-                <ActivityIndicator color={colors.text.primary} />
-                <Text style={styles.caption}>
-                  Gerando seu look... isso leva cerca de 30 segundos.
-                </Text>
-              </View>
+              <GeneratingProgress />
             ) : (
               <Button
                 title={resultUri ? "Provar de novo" : "Provar com IA"}
@@ -444,9 +444,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceAlt,
   },
   timing: { textAlign: "center", marginTop: spacing.sm },
-  generating: {
-    alignItems: "center",
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-  },
 });
