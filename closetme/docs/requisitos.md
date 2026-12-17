@@ -43,12 +43,12 @@ Caminhos relativos à pasta `closetme/`.
 | RNF01 | Proteger dados e credenciais | Supabase Auth; RLS em todas as tabelas (cada usuário só acessa as próprias linhas); chaves de API só no servidor. |
 | RNF02 | Proteger imagens | Bucket privado `garment-photos` com política por pasta do usuário; URLs assinadas de 1 h. A foto pessoal do provador não é guardada. |
 | RNF03 | Exigir autenticação | Rotas do app atrás do login; Edge Functions com `verify_jwt` e checagem do usuário. |
-| RNF04 | Tela inicial em até 2 s | Sessão lida do armazenamento local; listas carregadas depois da abertura. *Não medido em aparelho.* |
+| RNF04 | Tela inicial em até 2 s | Medido pelo app (`src/lib/performance.ts`); no navegador, abaixo de 0,3 s. Medição no celular: roteiro em [desempenho.md](desempenho.md). |
 | RNF05 | Mensagens de erro claras | Erros do banco e das Edge Functions traduzidos (`authService.translateAuthError`, `lib/functions.ts`, `occasionService`). |
 | RNF06 | Adaptável a tamanhos de tela | Layouts em largura percentual com `maxWidth: 500`; grade de 2 colunas. |
 | RNF07 | Padrão visual consistente | Design tokens em `src/theme/`; componentes `Button`, `Chip`, `Input`, `ScreenHeader`, `TartanCard`. |
 | RNF08 | Disponibilidade de 99% | Depende do Supabase (o plano gratuito pausa projetos após 1 semana sem uso). |
-| RNF09 | Provador em até 30 s | Com IA: cerca de 25 s nos testes, com limite de 120 s; sujeito à fila da GPU gratuita. Sem IA: instantâneo. |
+| RNF09 | Provador em até 30 s | Com IA: ≈ 24 s nos testes, tempo mostrado ao usuário e registrado; sujeito à fila da GPU gratuita (limite de 120 s). Sem IA: instantâneo. Veja [desempenho.md](desempenho.md). |
 | RNF10 | Integridade dos dados | Restrições `check` no banco; operações compostas em transação (`save_outfit`, `delete_garment`); cascata ao excluir usuário. |
 | RNF11 | Uso sem treinamento | Ajuda On-line no app (`src/app/(app)/help.tsx`, botão **?** nas telas), textos de ajuda e mensagens de estado vazio; [Manual do Usuário](manual-do-usuario.md). |
 | RNF12 | Informações organizadas e legíveis | Cartões com nome, cor, tamanho e estação; contador de resultados na busca. |

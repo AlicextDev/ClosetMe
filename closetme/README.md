@@ -11,6 +11,7 @@ App mobile em Expo (React Native) com Supabase (Auth, Postgres, Storage e Edge F
 | [Guia de Instalação e Configuração](docs/guia-de-instalacao.md) | Quem vai instalar: Supabase, chaves de IA e o app no celular, com solução de problemas. |
 | [Arquitetura](docs/architecture.md) | Quem desenvolve: organização do código, banco e fluxos. |
 | [Requisitos](docs/requisitos.md) | Cada requisito do Documento de Visão e onde está implementado. |
+| [Desempenho](docs/desempenho.md) | Como medir a abertura e o provador, e os resultados. |
 
 ## Estrutura
 
@@ -72,6 +73,21 @@ npx supabase gen types typescript --project-id <id-do-projeto> > src/types/datab
 
 - `npm start`: inicia o Expo.
 - `npm run lint`: ESLint.
+- `npm run typecheck`: checagem de tipos do TypeScript.
+- `npm test`: testes automatizados (Vitest).
+
+## Testes
+
+`npm test` roda duas suítes, sem precisar de conta nem internet:
+
+- **Unidade** (`tests/unit`): busca e filtros do guarda-roupa, recomendação de looks
+  (preferências, cores evitadas, ocasiões personalizadas) e looks da semana.
+- **Banco** (`tests/db`): aplica todas as migrações num Postgres em memória
+  ([PGlite](https://pglite.dev)) e confere as regras de segurança: cada usuário só acessa os
+  próprios dados, validações, limites (20 ocasiões, 5 provas com IA por dia), consentimento do
+  provador e exclusão completa da conta.
+
+Os testes também rodam no GitHub Actions a cada push e pull request.
 
 ## Problemas conhecidos
 
