@@ -1,3 +1,5 @@
+// Primeiro import: marca o início do app para medir a abertura (RNF04).
+import "../lib/performance";
 import {
   Fredoka_600SemiBold,
   Fredoka_700Bold,
