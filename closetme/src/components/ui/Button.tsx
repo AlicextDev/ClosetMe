@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import React, { useRef } from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -37,7 +37,8 @@ export function Button({
   style,
 }: ButtonProps) {
   const isDisabled = disabled || loading;
-  const scaleAnim = useRef(new Animated.Value(1)).current;
+  // useState guarda o valor animado sem ler ref durante o render.
+  const [scaleAnim] = useState(() => new Animated.Value(1));
 
   function handlePressIn() {
     Animated.spring(scaleAnim, {
