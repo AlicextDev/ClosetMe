@@ -10,7 +10,10 @@ import {
 } from "../_shared/common.ts";
 
 const CATEGORIES = ["top", "bottom", "one_piece", "shoes", "accessory"];
-const COLORS = ["black", "white", "gray", "blue", "green", "pink"];
+const COLORS = [
+  "black", "white", "gray", "beige", "brown", "red", "orange",
+  "yellow", "green", "blue", "purple", "pink",
+];
 const STYLES = ["casual", "elegant", "sporty", "minimalist", "creative"];
 const SEASONS = ["summer", "winter", "mid_season", "all_year"];
 const GEMINI_MODELS = [

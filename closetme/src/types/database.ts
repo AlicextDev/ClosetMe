@@ -22,6 +22,7 @@ export type Database = {
           name: string;
           photo_path: string | null;
           season: string;
+          size: string | null;
           styles: string[];
           user_id: string;
         };
@@ -33,6 +34,7 @@ export type Database = {
           name: string;
           photo_path?: string | null;
           season: string;
+          size?: string | null;
           styles: string[];
           user_id?: string;
         };
@@ -44,6 +46,7 @@ export type Database = {
           name?: string;
           photo_path?: string | null;
           season?: string;
+          size?: string | null;
           styles?: string[];
           user_id?: string;
         };

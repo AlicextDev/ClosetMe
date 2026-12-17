@@ -18,6 +18,13 @@ export default function AppLayout() {
         }}
       />
       <Stack.Screen
+        name="garment/edit/[id]"
+        options={{
+          presentation: "modal",
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
         name="garment/[id]"
         options={{
           headerShown: false,

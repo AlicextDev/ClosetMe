@@ -16,8 +16,8 @@ import {
 } from "@/theme";
 import type { Garment, GarmentCategory } from "@/types";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -51,20 +51,26 @@ export default function GarmentDetailScreen() {
   const [deleting, setDeleting] = useState(false);
   const [imageError, setImageError] = useState(false);
 
-  useEffect(() => {
-    async function load() {
+  // Recarrega ao voltar para a tela, para mostrar o que foi editado.
+  useFocusEffect(
+    useCallback(() => {
       if (!id || !user) return;
-      try {
-        const item = await getGarmentById(user.uid, id);
-        setGarment(item);
-      } catch {
-        // Fallback
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, [id, user]);
+      let active = true;
+      getGarmentById(user.uid, id)
+        .then((item) => {
+          if (!active) return;
+          setGarment(item);
+          setImageError(false);
+        })
+        .catch((err) => console.warn("[ClosetMe] Erro ao carregar peça:", err))
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+      return () => {
+        active = false;
+      };
+    }, [id, user]),
+  );
 
   async function handleDelete() {
     if (!id || !user) return;
@@ -170,21 +176,33 @@ export default function GarmentDetailScreen() {
               color={colors.text.primary}
             />
           </Pressable>
-          <Pressable
-            hitSlop={12}
-            onPress={handleDelete}
-            disabled={deleting}
-            style={styles.deleteBtn}
-          >
-            {deleting ? (
-              <ActivityIndicator
-                size="small"
-                color={colors.semantic.error.text}
-              />
-            ) : (
-              <Feather name="trash-2" size={20} color={colors.text.primary} />
-            )}
-          </Pressable>
+          <View style={styles.headerActions}>
+            <Pressable
+              hitSlop={12}
+              onPress={() => router.push(`/garment/edit/${garment.id}` as any)}
+              disabled={deleting}
+              style={styles.circleBtn}
+              accessibilityLabel="Editar peça"
+            >
+              <Feather name="edit-2" size={20} color={colors.text.primary} />
+            </Pressable>
+            <Pressable
+              hitSlop={12}
+              onPress={handleDelete}
+              disabled={deleting}
+              style={styles.deleteBtn}
+              accessibilityLabel="Excluir peça"
+            >
+              {deleting ? (
+                <ActivityIndicator
+                  size="small"
+                  color={colors.semantic.error.text}
+                />
+              ) : (
+                <Feather name="trash-2" size={20} color={colors.text.primary} />
+              )}
+            </Pressable>
+          </View>
         </View>
 
         <ScrollView
@@ -217,6 +235,13 @@ export default function GarmentDetailScreen() {
               <Text style={styles.attributeName}>Cor</Text>
               <Text style={styles.attributeValue}>{colorLabel}</Text>
             </View>
+
+            {garment.size ? (
+              <View style={styles.attributeRow}>
+                <Text style={styles.attributeName}>Tamanho</Text>
+                <Text style={styles.attributeValue}>{garment.size}</Text>
+              </View>
+            ) : null}
 
             <View style={styles.attributeRow}>
               <Text style={styles.attributeName}>Estilo</Text>
@@ -283,6 +308,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.surface,
     ...retroShadow.soft,
+  },
+  headerActions: {
+    flexDirection: "row",
+    gap: spacing.md,
   },
   deleteBtn: {
     width: touchTargets.chip,

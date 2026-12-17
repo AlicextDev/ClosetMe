@@ -4,6 +4,7 @@ import type {
   Garment,
   GarmentCategory,
   GarmentColor,
+  GarmentInput,
   GarmentSeason,
   GarmentStyle,
 } from "@/types";
@@ -17,7 +18,10 @@ import {
 type GarmentRow = Database["public"]["Tables"]["garments"]["Row"];
 
 /** Converte a linha do banco (snake_case) para o tipo usado no app. */
-function toGarment(row: GarmentRow, photoUrls: Record<string, string>): Garment {
+function toGarment(
+  row: GarmentRow,
+  photoUrls: Record<string, string>,
+): Garment {
   return {
     id: row.id,
     name: row.name,
@@ -25,6 +29,7 @@ function toGarment(row: GarmentRow, photoUrls: Record<string, string>): Garment 
     color: row.color as GarmentColor,
     styles: row.styles as GarmentStyle[],
     season: row.season as GarmentSeason,
+    size: row.size ?? undefined,
     photoUrl: row.photo_path ? (photoUrls[row.photo_path] ?? "") : "",
     photoPath: row.photo_path ?? undefined,
     createdAt: new Date(row.created_at).getTime(),
@@ -41,7 +46,7 @@ async function withPhotoUrls(rows: GarmentRow[]): Promise<Garment[]> {
 
 export async function createGarment(
   userId: string,
-  data: Omit<Garment, "id" | "createdAt" | "photoUrl" | "photoPath">,
+  data: GarmentInput,
   image: ProcessedImage | null,
 ): Promise<Garment> {
   // O id é gerado aqui para a foto já ir para o caminho definitivo.
@@ -58,6 +63,7 @@ export async function createGarment(
       color: data.color,
       styles: data.styles,
       season: data.season,
+      size: normalizeSize(data.size),
       photo_path: photoPath,
     })
     .select()
@@ -73,23 +79,67 @@ export async function createGarment(
   return garment;
 }
 
-export async function listGarments(
-  userId: string,
-  categoryFilter?: GarmentCategory | "all",
-): Promise<Garment[]> {
-  let query = supabase
+/** Lista todas as peças do usuário; busca e filtros são aplicados no app. */
+export async function listGarments(userId: string): Promise<Garment[]> {
+  const { data, error } = await supabase
     .from("garments")
     .select("*")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
-  if (categoryFilter && categoryFilter !== "all") {
-    query = query.eq("category", categoryFilter);
-  }
-
-  const { data, error } = await query;
   if (error) throw error;
   return withPhotoUrls(data);
+}
+
+/**
+ * Atualiza os atributos da peça (RF09).
+ * photo: undefined mantém a foto atual, null remove a foto, e uma imagem nova
+ * substitui a anterior.
+ */
+export async function updateGarment(
+  userId: string,
+  garment: Garment,
+  data: GarmentInput,
+  photo: ProcessedImage | null | undefined,
+): Promise<Garment> {
+  const oldPath = garment.photoPath ?? null;
+  let newPath = oldPath;
+  if (photo === null) newPath = null;
+  if (photo) newPath = await uploadGarmentPhoto(userId, garment.id, photo);
+
+  const { data: row, error } = await supabase
+    .from("garments")
+    .update({
+      name: data.name,
+      category: data.category,
+      color: data.color,
+      styles: data.styles,
+      season: data.season,
+      size: normalizeSize(data.size),
+      photo_path: newPath,
+    })
+    .eq("user_id", userId)
+    .eq("id", garment.id)
+    .select()
+    .single();
+
+  if (error) {
+    // Foto nova num caminho diferente do antigo ficaria órfã.
+    if (newPath && newPath !== oldPath) {
+      await deleteGarmentPhoto(newPath).catch(() => {});
+    }
+    throw error;
+  }
+
+  // A foto antiga sai do Storage se foi removida ou trocada por outro formato.
+  if (oldPath && oldPath !== newPath) {
+    await deleteGarmentPhoto(oldPath).catch((err) =>
+      console.warn("[ClosetMe] Foto antiga não foi removida:", err),
+    );
+  }
+
+  const [updated] = await withPhotoUrls([row]);
+  return updated;
 }
 
 export async function getGarmentById(
@@ -147,9 +197,17 @@ export async function deleteGarmentWithCascade(
 
   if (photoPath) {
     await deleteGarmentPhoto(photoPath).catch((err) =>
-      console.warn("[ClosetMe] Peça excluída, mas a foto não foi removida:", err),
+      console.warn(
+        "[ClosetMe] Peça excluída, mas a foto não foi removida:",
+        err,
+      ),
     );
   }
+}
+
+function normalizeSize(size: string | undefined): string | null {
+  const trimmed = size?.trim();
+  return trimmed ? trimmed.slice(0, 10) : null;
 }
 
 /** Alternativa para ambientes sem crypto.randomUUID. */
