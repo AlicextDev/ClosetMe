@@ -162,6 +162,25 @@ export default function LooksScreen() {
             />
           </Pressable>
 
+          <Pressable
+            onPress={() => router.push("/tryon" as any)}
+            style={[styles.weeklyCard, styles.tryOnCard]}
+            accessibilityRole="button"
+          >
+            <Feather name="user" size={22} color={colors.text.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.weeklyTitle}>Provador virtual</Text>
+              <Text style={styles.weeklySubtitle}>
+                Veja as peças em você, com ou sem IA.
+              </Text>
+            </View>
+            <Feather
+              name="chevron-right"
+              size={20}
+              color={colors.text.secondary}
+            />
+          </Pressable>
+
           <Text style={styles.sectionTitle}>Para qual ocasião?</Text>
           <View style={styles.chipsRow}>
             {OCCASIONS.map((occ) => (
@@ -281,6 +300,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary.default,
     marginBottom: spacing.xxl,
     ...retroShadow.soft,
+  },
+  tryOnCard: {
+    backgroundColor: colors.surface,
+    marginTop: -spacing.lg,
   },
   weeklyTitle: {
     ...typography.scale.button,

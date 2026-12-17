@@ -197,7 +197,10 @@ export default function OutfitSuggestionScreen() {
       if (Platform.OS === "web") {
         window.alert("Não foi possível salvar o look. Tente novamente.");
       } else {
-        Alert.alert("Erro ao salvar", "Não foi possível salvar o look. Tente novamente.");
+        Alert.alert(
+          "Erro ao salvar",
+          "Não foi possível salvar o look. Tente novamente.",
+        );
       }
     } finally {
       setSaving(false);
@@ -286,6 +289,18 @@ export default function OutfitSuggestionScreen() {
             onPress={handleSaveOutfit}
             loading={saving}
             style={styles.saveButton}
+          />
+          <Button
+            title="Provar este look"
+            variant="secondary"
+            icon="human-handsup"
+            onPress={() =>
+              router.push({
+                pathname: "/tryon" as any,
+                params: { garmentIds: params.garmentIds ?? "" },
+              })
+            }
+            style={styles.tryOnButton}
           />
         </ScrollView>
       </View>
@@ -414,6 +429,9 @@ const styles = StyleSheet.create({
     ...typography.scale.small,
     color: colors.text.primary,
     lineHeight: 20,
+  },
+  tryOnButton: {
+    marginTop: spacing.md,
   },
   saveButton: {
     marginTop: spacing.sm,

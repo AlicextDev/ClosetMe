@@ -83,6 +83,13 @@ export default function AppLayout() {
         }}
       />
       <Stack.Screen
+        name="tryon"
+        options={{
+          headerShown: false,
+          animation: "slide_from_right",
+        }}
+      />
+      <Stack.Screen
         name="outfit/weekly"
         options={{
           headerShown: false,

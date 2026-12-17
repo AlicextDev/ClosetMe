@@ -24,7 +24,7 @@ O ClosetMe adota uma arquitetura modular que separa claramente rotas, regras de 
 * **`src/constants/`**: Categorias, cores, estilos e regras de recomendação.
 
 * **`supabase/migrations/`**: Esquema do banco em SQL (tabelas, regras RLS, funções e bucket de fotos).
-* **`supabase/functions/`**: Edge Functions: IA (`analyze-garment` e `remove-garment-background`) e exclusão de conta (`delete-account`).
+* **`supabase/functions/`**: Edge Functions: IA (`analyze-garment` e `remove-garment-background`) provador virtual (`virtual-try-on`) e exclusão de conta (`delete-account`).
 
 ---
 
@@ -55,6 +55,20 @@ preferências e das ocasiões do usuário. A escolha usa um sorteio com semente
 de tabela no banco. O aviso é uma notificação local (`expo-notifications`) agendada toda
 segunda às 9h quando "Looks da semana" está ligado nas preferências; tocar nela abre
 `/outfit/weekly`. Não há servidor de push, e no navegador (web) não há aviso.
+
+### Provador virtual (RF20–RF24)
+
+Dois modos na tela `/tryon`:
+
+* **Com IA:** a Edge Function `virtual-try-on` confere o consentimento e a cota diária
+  (`consume_try_on_quota`, 5 por dia), põe a foto da peça sobre fundo branco e chama o modelo
+  aberto **IDM-VTON** no Hugging Face (Space `yisol/IDM-VTON`, GPU gratuita; licença não
+  comercial). Veste peças de cima e leva cerca de 30 s.
+* **Sem IA:** as fotos das peças (já sem fundo) ficam sobre a foto do usuário, que arrasta e
+  redimensiona. Funciona com qualquer peça, sem custo e sem a foto sair do aparelho.
+
+Privacidade (RNF14 / LGPD): o consentimento fica em `user_preferences.try_on_consent_at` e pode ser
+retirado nas Preferências. A foto pessoal e o resultado **não são guardados** pelo ClosetMe.
 
 ---
 
