@@ -45,6 +45,17 @@ export default function AppLayout() {
           animation: "slide_from_right",
         }}
       />
+      {[
+        "settings/preferences",
+        "settings/occasions",
+        "settings/delete-account",
+      ].map((name) => (
+        <Stack.Screen
+          key={name}
+          name={name}
+          options={{ headerShown: false, animation: "slide_from_right" }}
+        />
+      ))}
     </Stack>
   );
 }

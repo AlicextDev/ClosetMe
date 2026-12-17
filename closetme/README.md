@@ -9,7 +9,7 @@ App mobile em Expo (React Native) com Supabase (Auth, Postgres, Storage e Edge F
 | --- | --- |
 | `src/` | App (telas em `src/app`, regras de negócio em `src/features`). Veja `docs/architecture.md`. |
 | `supabase/migrations/` | Esquema do banco: tabelas, regras de acesso (RLS), funções e bucket de fotos. |
-| `supabase/functions/` | Edge Functions: análise da peça com Gemini e remoção de fundo. Guardam as chaves de API. |
+| `supabase/functions/` | Edge Functions: análise da peça com Gemini, remoção de fundo e exclusão de conta. Guardam as chaves de API. |
 
 ## Configuração
 
@@ -32,6 +32,7 @@ após 1 semana sem uso; para reativar, abra o projeto no painel e clique em *Res
    npx supabase link --project-ref <id-do-projeto>
    npx supabase functions deploy analyze-garment
    npx supabase functions deploy remove-garment-background
+   npx supabase functions deploy delete-account
    ```
 
 6. **Confirmação de e-mail (opcional):** por padrão o Supabase pede que o usuário confirme o

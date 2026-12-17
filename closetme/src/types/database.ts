@@ -13,6 +13,30 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      custom_occasions: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          styles: string[];
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          styles: string[];
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          styles?: string[];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       garments: {
         Row: {
           category: string;
@@ -88,24 +112,65 @@ export type Database = {
       outfits: {
         Row: {
           created_at: string;
+          custom_occasion_id: string | null;
           id: string;
           occasion: string;
+          occasion_name: string | null;
           style: string;
           user_id: string;
         };
         Insert: {
           created_at?: string;
+          custom_occasion_id?: string | null;
           id?: string;
           occasion: string;
+          occasion_name?: string | null;
           style: string;
           user_id?: string;
         };
         Update: {
           created_at?: string;
+          custom_occasion_id?: string | null;
           id?: string;
           occasion?: string;
+          occasion_name?: string | null;
           style?: string;
           user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "outfits_custom_occasion_id_fkey";
+            columns: ["custom_occasion_id"];
+            isOneToOne: false;
+            referencedRelation: "custom_occasions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      user_preferences: {
+        Row: {
+          avoided_colors: string[];
+          favorite_colors: string[];
+          favorite_styles: string[];
+          updated_at: string;
+          user_id: string;
+          weekly_suggestions: boolean;
+        };
+        Insert: {
+          avoided_colors?: string[];
+          favorite_colors?: string[];
+          favorite_styles?: string[];
+          updated_at?: string;
+          user_id?: string;
+          weekly_suggestions?: boolean;
+        };
+        Update: {
+          avoided_colors?: string[];
+          favorite_colors?: string[];
+          favorite_styles?: string[];
+          updated_at?: string;
+          user_id?: string;
+          weekly_suggestions?: boolean;
         };
         Relationships: [];
       };
@@ -131,7 +196,12 @@ export type Database = {
         }[];
       };
       save_outfit: {
-        Args: { p_garment_ids: string[]; p_occasion: string; p_style: string };
+        Args: {
+          p_custom_occasion_id?: string;
+          p_garment_ids: string[];
+          p_occasion: string;
+          p_style: string;
+        };
         Returns: string;
       };
     };

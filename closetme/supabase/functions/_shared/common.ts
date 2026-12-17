@@ -31,11 +31,8 @@ export function json(body: unknown, status = 200): Response {
   });
 }
 
-/**
- * Confere o usuário logado (pelo token enviado pelo app) e consome 1 chamada da
- * cota diária. A cota é contada no banco por public.consume_ai_quota().
- */
-export async function authorizeAndConsumeQuota(req: Request): Promise<void> {
+/** Confere o usuário logado pelo token enviado pelo app. */
+export async function getAuthenticatedUser(req: Request) {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader) {
     throw new HttpError(401, "Faça login para usar este recurso.");
@@ -47,10 +44,19 @@ export async function authorizeAndConsumeQuota(req: Request): Promise<void> {
     { global: { headers: { Authorization: authHeader } } },
   );
 
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user) {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) {
     throw new HttpError(401, "Sessão inválida. Entre novamente.");
   }
+  return { user: data.user, supabase };
+}
+
+/**
+ * Confere o usuário logado e consome 1 chamada da cota diária.
+ * A cota é contada no banco por public.consume_ai_quota().
+ */
+export async function authorizeAndConsumeQuota(req: Request): Promise<void> {
+  const { supabase } = await getAuthenticatedUser(req);
 
   const { data: allowed, error } = await supabase.rpc("consume_ai_quota", {
     p_limit: DAILY_AI_LIMIT,

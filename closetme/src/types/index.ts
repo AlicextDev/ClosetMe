@@ -52,9 +52,32 @@ export type GarmentInput = Omit<
   "id" | "createdAt" | "photoUrl" | "photoPath"
 >;
 
+/** Ocasião criada pelo usuário (RF19). */
+export interface CustomOccasion {
+  id: string;
+  name: string;
+  /** Estilos que combinam com a ocasião; orientam a recomendação. */
+  styles: GarmentStyle[];
+  createdAt: number;
+}
+
+/** Preferências pessoais usadas nas recomendações (RF14). */
+export interface UserPreferences {
+  favoriteStyles: GarmentStyle[];
+  favoriteColors: GarmentColor[];
+  avoidedColors: GarmentColor[];
+  /** Recebe o aviso dos looks da semana (RF25). */
+  weeklySuggestions: boolean;
+}
+
 export interface Outfit {
   id: string;
-  occasion: Occasion;
+  /** "custom" quando o look usa uma ocasião personalizada. */
+  occasion: Occasion | "custom";
+  /** Ocasião personalizada usada (vazio se ela foi apagada depois). */
+  customOccasionId?: string;
+  /** Nome da ocasião personalizada, guardado no próprio look. */
+  occasionName?: string;
   style: GarmentStyle;
   garmentIds: string[];
   createdAt: number;

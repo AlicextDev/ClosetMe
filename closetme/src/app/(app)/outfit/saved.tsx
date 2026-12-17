@@ -12,9 +12,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { TartanCard } from '@/components/ui/TartanCard';
-import { OCCASIONS, STYLES } from '@/constants';
+import { STYLES } from '@/constants';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { listSavedOutfits } from '@/features/outfits/services/outfitService';
+import { getOutfitOccasionLabel, listSavedOutfits } from '@/features/outfits/services/outfitService';
 import { listGarments } from '@/features/wardrobe/services/garmentService';
 import { colors, radii, retroShadow, spacing, touchTargets, typography } from '@/theme';
 import type { Garment, GarmentCategory, Outfit } from '@/types';
@@ -84,7 +84,7 @@ export default function SavedOutfitsScreen() {
   );
 
   function getOutfitTitle(outfit: Outfit) {
-    const occ = OCCASIONS.find((o) => o.id === outfit.occasion)?.label || outfit.occasion;
+    const occ = getOutfitOccasionLabel(outfit);
     const st = STYLES.find((s) => s.id === outfit.style)?.label || outfit.style;
     return `${occ} · ${st}`;
   }
@@ -107,8 +107,11 @@ export default function SavedOutfitsScreen() {
       pathname: '/outfit/suggestion' as any,
       params: {
         occasion: item.occasion,
+        occasionName: item.occasionName ?? '',
+        customOccasionId: item.customOccasionId ?? '',
         style: item.style,
         garmentIds: item.garmentIds.join(','),
+        alreadySaved: '1',
       },
     });
   }
