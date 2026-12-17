@@ -7,8 +7,7 @@
 //
 // Entrada: { person: { mimeType, data(base64) }, garmentId }
 // Saída:   { result: { mimeType: "image/png", data(base64) } }
-import { Client, handle_file } from "npm:@gradio/client@1";
-import { Image } from "npm:imagescript@1.3.0";
+import { decode as decodePng, encode as encodePng } from "npm:fast-png@6";
 import { decodeBase64, encodeBase64 } from "jsr:@std/encoding@1/base64";
 import {
   getAuthenticatedUser,
@@ -103,11 +102,11 @@ serve(async (req) => {
     throw new HttpError(500, "Não foi possível carregar a foto da peça.");
   }
 
-  const garmentJpeg = await onWhiteBackground(new Uint8Array(await photo.arrayBuffer()));
+  const garmentImage = onWhiteBackground(new Uint8Array(await photo.arrayBuffer()));
   const personBlob = new Blob([decodeBase64(person.data)], { type: person.mimeType });
 
   const resultPng = await withTimeout(
-    runIdmVton(personBlob, new Blob([garmentJpeg], { type: "image/jpeg" }), garment.category),
+    runIdmVton(personBlob, garmentImage, garment.category),
     TIMEOUT_MS,
   );
 
@@ -118,16 +117,41 @@ serve(async (req) => {
  * As fotos das peças ficam sem fundo (PNG transparente); o modelo espera a peça
  * sobre fundo branco. Sem isso o fundo transparente vira preto.
  */
-async function onWhiteBackground(bytes: Uint8Array): Promise<Uint8Array<ArrayBuffer>> {
-  const img = await Image.decode(bytes);
-  const canvas = new Image(img.width, img.height).fill(0xffffffff);
-  canvas.composite(img, 0, 0);
-  return new Uint8Array(await canvas.encodeJPEG(92));
+function onWhiteBackground(bytes: Uint8Array): Blob {
+  const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  // JPEG não tem transparência: já serve como está.
+  if (!isPng) return new Blob([new Uint8Array(bytes)], { type: "image/jpeg" });
+
+  const png = decodePng(bytes);
+  if (png.channels !== 4 && png.channels !== 2) {
+    return new Blob([new Uint8Array(bytes)], { type: "image/png" });
+  }
+
+  // Mistura cada pixel com o branco conforme o alfa (JS puro, sem WebAssembly,
+  // que o Edge Runtime não carrega de pacotes npm).
+  const max = png.depth === 16 ? 65535 : 255;
+  const src = png.data;
+  const color = png.channels === 4 ? 3 : 1;
+  const pixels = png.width * png.height;
+  const out = new Uint8Array(pixels * 3);
+  for (let i = 0; i < pixels; i++) {
+    const base = i * png.channels;
+    const alpha = src[base + color] / max;
+    for (let c = 0; c < 3; c++) {
+      const value = (src[base + (color === 3 ? c : 0)] / max) * 255;
+      out[i * 3 + c] = Math.round(value * alpha + 255 * (1 - alpha));
+    }
+  }
+  const encoded = encodePng({ width: png.width, height: png.height, data: out, channels: 3, depth: 8 });
+  return new Blob([new Uint8Array(encoded)], { type: "image/png" });
 }
 
 async function runIdmVton(person: Blob, garment: Blob, category: string): Promise<Uint8Array> {
   const hfToken = Deno.env.get("HF_TOKEN");
   try {
+    // Carregado só quando necessário: se falhar, vira um erro tratado (502)
+    // em vez de derrubar a função inteira na inicialização.
+    const { Client, handle_file } = await import("npm:@gradio/client@1");
     const client = await Client.connect(
       SPACE,
       hfToken ? { hf_token: hfToken as `hf_${string}` } : {},
