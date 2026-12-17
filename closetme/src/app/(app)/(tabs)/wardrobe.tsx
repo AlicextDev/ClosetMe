@@ -1,6 +1,13 @@
-import { Photo } from "@/components/ui/Photo";
 import { SkeletonGarmentGrid } from "@/components/ui/Skeleton";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeOut,
+  FadeOutUp,
+  LinearTransition,
+  ZoomIn,
+} from "react-native-reanimated";
 import {
   FlatList,
   Pressable,
@@ -15,8 +22,8 @@ import { router } from "expo-router";
 import { Chip } from "@/components/ui/Chip";
 import { HelpButton } from "@/components/ui/HelpButton";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
-import { TartanCard } from "@/components/ui/TartanCard";
 import { CATEGORIES, COLORS, SEASONS, STYLES } from "@/constants";
+import { GarmentCard } from "@/features/wardrobe/components/GarmentCard";
 import { useGarments } from "@/features/wardrobe/hooks/useGarments";
 import {
   countActiveFilters,
@@ -24,26 +31,14 @@ import {
 } from "@/features/wardrobe/utils/garmentFilters";
 import {
   colors,
+  motion,
   radii,
   retroShadow,
   spacing,
   touchTargets,
   typography,
 } from "@/theme";
-import type { Garment, GarmentCategory } from "@/types";
-
-function getCategoryIcon(cat: GarmentCategory): any {
-  switch (cat) {
-    case "top":
-      return "tshirt-crew-outline";
-    case "shoes":
-      return "shoe-sneaker";
-    case "accessory":
-      return "bag-personal-outline";
-    default:
-      return "hanger";
-  }
-}
+import type { Garment } from "@/types";
 
 export default function WardrobeScreen() {
   const {
@@ -61,6 +56,16 @@ export default function WardrobeScreen() {
 
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [showFilters, setShowFilters] = useState(false);
+  // A cascata de entrada só acontece na primeira carga; depois, peças que
+  // voltam ao filtrar ou ao rolar entram sem atraso.
+  const [cascade, setCascade] = useState(true);
+  const hasGarments = garments.length > 0;
+
+  useEffect(() => {
+    if (!hasGarments) return;
+    const timer = setTimeout(() => setCascade(false), 900);
+    return () => clearTimeout(timer);
+  }, [hasGarments]);
 
   const activeFilterCount = countActiveFilters(filters);
   const isFiltering = activeFilterCount > 0 || search.trim().length > 0;
@@ -94,7 +99,10 @@ export default function WardrobeScreen() {
   function renderEmpty() {
     if (error && garments.length === 0) {
       return (
-        <View style={styles.emptyContainer}>
+        <Animated.View
+          entering={FadeIn.duration(motion.duration.base)}
+          style={styles.emptyContainer}
+        >
           <Feather
             name="wifi-off"
             size={48}
@@ -108,12 +116,15 @@ export default function WardrobeScreen() {
           <Pressable onPress={refreshGarments} style={styles.linkButton}>
             <Text style={styles.linkButtonText}>Tentar de novo</Text>
           </Pressable>
-        </View>
+        </Animated.View>
       );
     }
     if (garments.length === 0) {
       return (
-        <View style={styles.emptyContainer}>
+        <Animated.View
+          entering={FadeIn.duration(motion.duration.base)}
+          style={styles.emptyContainer}
+        >
           <MaterialCommunityIcons
             name="hanger"
             size={64}
@@ -124,11 +135,14 @@ export default function WardrobeScreen() {
           <Text style={styles.emptySubtitle}>
             Toque no botão + acima para cadastrar sua primeira peça.
           </Text>
-        </View>
+        </Animated.View>
       );
     }
     return (
-      <View style={styles.emptyContainer}>
+      <Animated.View
+        entering={FadeIn.duration(motion.duration.base)}
+        style={styles.emptyContainer}
+      >
         <Feather
           name="search"
           size={48}
@@ -142,7 +156,7 @@ export default function WardrobeScreen() {
         <Pressable onPress={clearFilters} style={styles.linkButton}>
           <Text style={styles.linkButtonText}>Limpar busca e filtros</Text>
         </Pressable>
-      </View>
+      </Animated.View>
     );
   }
 
@@ -196,9 +210,16 @@ export default function WardrobeScreen() {
           >
             <Feather name="sliders" size={18} color={colors.text.primary} />
             {activeFilterCount > 0 ? (
-              <View style={styles.badge}>
+              <Animated.View
+                key={activeFilterCount}
+                entering={ZoomIn.springify()
+                  .damping(motion.spring.bouncy.damping)
+                  .stiffness(motion.spring.bouncy.stiffness)}
+                exiting={FadeOut.duration(motion.duration.fast)}
+                style={styles.badge}
+              >
                 <Text style={styles.badgeText}>{activeFilterCount}</Text>
-              </View>
+              </Animated.View>
             ) : null}
           </Pressable>
         </View>
@@ -232,72 +253,82 @@ export default function WardrobeScreen() {
         </View>
 
         {showFilters ? (
-          <ScrollView
+          <Animated.View
+            entering={FadeInDown.duration(motion.duration.base)}
+            exiting={FadeOutUp.duration(motion.duration.fast)}
             style={styles.filterPanel}
-            contentContainerStyle={styles.filterPanelContent}
-            keyboardShouldPersistTaps="handled"
           >
-            <Text style={styles.filterLabel}>Cor</Text>
-            <View style={styles.filterChips}>
-              {COLORS.map((c) =>
-                renderChip(
-                  c.label,
-                  filters.colors.includes(c.id),
-                  () =>
-                    setFilters((f) => ({
-                      ...f,
-                      colors: toggleValue(f.colors, c.id),
-                    })),
-                  c.id,
-                  c.hex,
-                ),
-              )}
-            </View>
-            <Text style={styles.filterLabel}>Estilo</Text>
-            <View style={styles.filterChips}>
-              {STYLES.map((st) =>
-                renderChip(
-                  st.label,
-                  filters.styles.includes(st.id),
-                  () =>
-                    setFilters((f) => ({
-                      ...f,
-                      styles: toggleValue(f.styles, st.id),
-                    })),
-                  st.id,
-                ),
-              )}
-            </View>
-            <Text style={styles.filterLabel}>Estação</Text>
-            <View style={styles.filterChips}>
-              {SEASONS.filter((se) => se.id !== "all_year").map((se) =>
-                renderChip(
-                  se.label,
-                  filters.seasons.includes(se.id),
-                  () =>
-                    setFilters((f) => ({
-                      ...f,
-                      seasons: toggleValue(f.seasons, se.id),
-                    })),
-                  se.id,
-                ),
-              )}
-            </View>
-            <Text style={styles.filterHint}>
-              Peças de “Todo ano” aparecem em qualquer estação.
-            </Text>
-          </ScrollView>
+            <ScrollView
+              contentContainerStyle={styles.filterPanelContent}
+              keyboardShouldPersistTaps="handled"
+            >
+              <Text style={styles.filterLabel}>Cor</Text>
+              <View style={styles.filterChips}>
+                {COLORS.map((c) =>
+                  renderChip(
+                    c.label,
+                    filters.colors.includes(c.id),
+                    () =>
+                      setFilters((f) => ({
+                        ...f,
+                        colors: toggleValue(f.colors, c.id),
+                      })),
+                    c.id,
+                    c.hex,
+                  ),
+                )}
+              </View>
+              <Text style={styles.filterLabel}>Estilo</Text>
+              <View style={styles.filterChips}>
+                {STYLES.map((st) =>
+                  renderChip(
+                    st.label,
+                    filters.styles.includes(st.id),
+                    () =>
+                      setFilters((f) => ({
+                        ...f,
+                        styles: toggleValue(f.styles, st.id),
+                      })),
+                    st.id,
+                  ),
+                )}
+              </View>
+              <Text style={styles.filterLabel}>Estação</Text>
+              <View style={styles.filterChips}>
+                {SEASONS.filter((se) => se.id !== "all_year").map((se) =>
+                  renderChip(
+                    se.label,
+                    filters.seasons.includes(se.id),
+                    () =>
+                      setFilters((f) => ({
+                        ...f,
+                        seasons: toggleValue(f.seasons, se.id),
+                      })),
+                    se.id,
+                  ),
+                )}
+              </View>
+              <Text style={styles.filterHint}>
+                Peças de “Todo ano” aparecem em qualquer estação.
+              </Text>
+            </ScrollView>
+          </Animated.View>
         ) : null}
 
         {isFiltering && garments.length > 0 ? (
-          <View style={styles.resultRow}>
+          <Animated.View
+            entering={FadeIn.duration(motion.duration.fast)}
+            exiting={FadeOut.duration(motion.duration.fast)}
+            layout={LinearTransition.duration(motion.duration.base)}
+            style={styles.resultRow}
+          >
             <Text style={styles.resultText}>
               {filteredGarments.length} de {garments.length} peça(s)
             </Text>
             <Pressable hitSlop={8} onPress={clearFilters}>
               <Text style={styles.linkButtonText}>Limpar</Text>
             </Pressable>
-          </View>
+          </Animated.View>
         ) : null}
 
         {loading && garments.length === 0 ? (
@@ -316,47 +347,24 @@ export default function WardrobeScreen() {
             keyboardDismissMode="on-drag"
             onRefresh={refreshGarments}
             refreshing={loading}
-            renderItem={({ item }) => {
-              const hasValidPhoto =
-                Boolean(item.photoUrl) && !failedImages[item.id];
-              return (
-                <Pressable
-                  onPress={() => router.push(`/garment/${item.id}` as any)}
-                  style={styles.cardPressable}
-                >
-                  <TartanCard>
-                    <View style={styles.imageContainer}>
-                      {hasValidPhoto ? (
-                        <Photo
-                          source={{ uri: item.photoUrl }}
-                          style={styles.image}
-                          onError={() =>
-                            setFailedImages((prev) => ({
-                              ...prev,
-                              [item.id]: true,
-                            }))
-                          }
-                        />
-                      ) : (
-                        <MaterialCommunityIcons
-                          name={getCategoryIcon(item.category)}
-                          size={44}
-                          color={colors.text.secondary}
-                        />
-                      )}
-                    </View>
-                    <View style={styles.cardInfo}>
-                      <Text style={styles.cardTitle} numberOfLines={1}>
-                        {item.name}
-                      </Text>
-                      <Text style={styles.cardSubtitle} numberOfLines={1}>
-                        {getGarmentSubtitle(item)}
-                      </Text>
-                    </View>
-                  </TartanCard>
-                </Pressable>
-              );
-            }}
+            renderItem={({ item, index }) => (
+              <GarmentCard
+                name={item.name}
+                subtitle={getGarmentSubtitle(item)}
+                category={item.category}
+                photoUrl={
+                  item.photoUrl && !failedImages[item.id]
+                    ? item.photoUrl
+                    : undefined
+                }
+                index={index}
+                cascade={cascade}
+                onPress={() => router.push(`/garment/${item.id}` as any)}
+                onPhotoError={() =>
+                  setFailedImages((prev) => ({ ...prev, [item.id]: true }))
+                }
+              />
+            )}
           />
         )}
       </View>
@@ -463,6 +471,7 @@ const styles = StyleSheet.create({
   },
   filterPanel: {
     maxHeight: 260,
+    overflow: "hidden",
     marginHorizontal: spacing.screenPadding,
     marginBottom: spacing.md,
     borderRadius: radii.card,
@@ -540,32 +549,5 @@ const styles = StyleSheet.create({
   columnWrapper: {
     justifyContent: "space-between",
     marginBottom: spacing.lg,
-  },
-  cardPressable: {
-    width: "48%",
-  },
-  imageContainer: {
-    width: "100%",
-    height: 136,
-    backgroundColor: colors.surfaceAlt,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  image: {
-    width: "100%",
-    height: "100%",
-  },
-  cardInfo: {
-    padding: spacing.md,
-    backgroundColor: colors.surface,
-  },
-  cardTitle: {
-    ...typography.scale.button,
-    color: colors.text.primary,
-  },
-  cardSubtitle: {
-    ...typography.scale.caption,
-    color: colors.text.secondary,
-    marginTop: 2,
   },
 });
