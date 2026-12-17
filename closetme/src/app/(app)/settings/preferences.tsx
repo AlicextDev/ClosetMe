@@ -8,6 +8,7 @@ import {
   getPreferences,
   savePreferences,
 } from "@/features/profile/services/preferencesService";
+import { syncWeeklyNotification } from "@/features/notifications/weeklyNotification";
 import { toggleValue } from "@/features/wardrobe/utils/garmentFilters";
 import { colors, radii, spacing, typography } from "@/theme";
 import type { GarmentColor, UserPreferences } from "@/types";
@@ -16,6 +17,7 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -64,6 +66,16 @@ export default function PreferencesScreen() {
     try {
       setSaving(true);
       await savePreferences(user.uid, prefs);
+      const scheduled = await syncWeeklyNotification(
+        prefs.weeklySuggestions,
+        true,
+      ).catch(() => false);
+      if (prefs.weeklySuggestions && !scheduled && Platform.OS !== "web") {
+        Alert.alert(
+          "Notificações desligadas",
+          "Os looks da semana continuam no app, mas para receber o aviso libere as notificações do ClosetMe nos ajustes do celular.",
+        );
+      }
       router.back();
     } catch (err) {
       console.warn("[ClosetMe] Erro ao salvar preferências:", err);
@@ -137,7 +149,7 @@ export default function PreferencesScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.switchTitle}>Looks da semana</Text>
                 <Text style={styles.switchHelp}>
-                  Receber sugestões de looks toda segunda-feira.
+                  Receber um aviso toda segunda, às 9h, com os looks da semana.
                 </Text>
               </View>
               <Switch

@@ -143,6 +143,25 @@ export default function LooksScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          <Pressable
+            onPress={() => router.push("/outfit/weekly" as any)}
+            style={styles.weeklyCard}
+            accessibilityRole="button"
+          >
+            <Feather name="calendar" size={22} color={colors.text.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.weeklyTitle}>Looks da semana</Text>
+              <Text style={styles.weeklySubtitle}>
+                Uma sugestão para cada dia, pronta toda segunda.
+              </Text>
+            </View>
+            <Feather
+              name="chevron-right"
+              size={20}
+              color={colors.text.secondary}
+            />
+          </Pressable>
+
           <Text style={styles.sectionTitle}>Para qual ocasião?</Text>
           <View style={styles.chipsRow}>
             {OCCASIONS.map((occ) => (
@@ -250,6 +269,27 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.screenPadding,
     paddingBottom: spacing.huge,
+  },
+  weeklyCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radii.card,
+    borderWidth: 2,
+    borderColor: colors.borderRetro,
+    backgroundColor: colors.primary.default,
+    marginBottom: spacing.xxl,
+    ...retroShadow.soft,
+  },
+  weeklyTitle: {
+    ...typography.scale.button,
+    color: colors.text.primary,
+  },
+  weeklySubtitle: {
+    ...typography.scale.caption,
+    color: colors.text.secondary,
+    marginTop: 2,
   },
   sectionTitle: {
     ...typography.scale.title2,

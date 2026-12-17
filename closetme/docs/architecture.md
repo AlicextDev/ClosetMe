@@ -47,6 +47,15 @@ Funções chamadas pelo app (`supabase.rpc`):
 
 Excluir o usuário em `auth.users` apaga em cascata todas as peças, looks, preferências, ocasiões e contadores dele. A Edge Function `delete-account` confere a senha, apaga as fotos do Storage e então exclui o usuário (RF28 / LGPD).
 
+### Looks da semana (RF25)
+
+`weeklyLooksService` monta um look por dia (segunda a domingo) a partir das peças, das
+preferências e das ocasiões do usuário. A escolha usa um sorteio com semente
+(usuário + semana): os looks ficam iguais durante a semana e mudam na seguinte, sem precisar
+de tabela no banco. O aviso é uma notificação local (`expo-notifications`) agendada toda
+segunda às 9h quando "Looks da semana" está ligado nas preferências; tocar nela abre
+`/outfit/weekly`. Não há servidor de push, e no navegador (web) não há aviso.
+
 ---
 
 ## 3. Princípios de Desenvolvimento
