@@ -1,3 +1,4 @@
+import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import {
@@ -35,7 +36,6 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -232,7 +232,11 @@ export function GarmentForm({
               </View>
             ) : photoUri ? (
               <View style={styles.previewContainer}>
-                <Image source={{ uri: photoUri }} style={styles.photoPreview} />
+                <Photo
+                  source={{ uri: photoUri }}
+                  style={styles.photoPreview}
+                  contentFit="contain"
+                />
                 <Pressable
                   onPress={handleRemovePhoto}
                   style={styles.removePhotoButton}
@@ -525,7 +529,6 @@ const styles = StyleSheet.create({
   photoPreview: {
     width: "100%",
     height: "100%",
-    resizeMode: "contain",
   },
   removePhotoButton: {
     position: "absolute",

@@ -1,10 +1,10 @@
+import { Photo } from "@/components/ui/Photo";
 import { colors, radii, spacing, typography } from "@/theme";
 import type { Garment, GarmentCategory } from "@/types";
 import { Feather } from "@expo/vector-icons";
 import type React from "react";
 import { useReducer, useState } from "react";
 import {
-  Image,
   PanResponder,
   Pressable,
   StyleSheet,
@@ -155,10 +155,10 @@ function DraggableGarment({
         selected && styles.garmentSelected,
       ]}
     >
-      <Image
+      <Photo
         source={{ uri: garment.photoUrl }}
         style={styles.garmentImage}
-        resizeMode="contain"
+        contentFit="contain"
       />
     </View>
   );
@@ -196,7 +196,7 @@ export function OverlayCanvas({
           dispatch({ type: "layout", width: e.nativeEvent.layout.width })
         }
       >
-        <Image source={{ uri: personUri }} style={styles.person} />
+        <Photo source={{ uri: personUri }} style={styles.person} />
         {state.width > 0 &&
           garments
             .filter((g) => g.photoUrl)
@@ -265,7 +265,6 @@ const styles = StyleSheet.create({
     left: 0,
     width: "100%",
     height: "100%",
-    resizeMode: "cover",
   },
   garment: { position: "absolute" },
   garmentSelected: {

@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
@@ -19,7 +20,6 @@ import type { GarmentColor, UserPreferences } from "@/types";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Platform,
   ScrollView,
@@ -112,7 +112,7 @@ export default function PreferencesScreen() {
         <ScreenHeader title="Preferências" helpTopic="preferences" />
 
         {loading ? (
-          <ActivityIndicator size="large" color={colors.text.primary} />
+          <SkeletonList count={4} rowHeight={88} />
         ) : (
           <>
             <Text style={styles.intro}>

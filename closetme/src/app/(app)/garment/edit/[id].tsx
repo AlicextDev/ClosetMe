@@ -1,3 +1,4 @@
+import { SkeletonDetail } from "@/components/ui/Skeleton";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { GarmentForm } from "@/features/wardrobe/components/GarmentForm";
 import {
@@ -8,13 +9,7 @@ import { colors, spacing, typography } from "@/theme";
 import type { Garment } from "@/types";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function EditGarmentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -31,11 +26,7 @@ export default function EditGarmentScreen() {
   }, [id, user]);
 
   if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.text.primary} />
-      </View>
-    );
+    return <SkeletonDetail />;
   }
 
   if (!garment || !user) {

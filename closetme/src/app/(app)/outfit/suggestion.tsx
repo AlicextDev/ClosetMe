@@ -1,3 +1,4 @@
+import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { TartanCard } from "@/components/ui/TartanCard";
 import { CATEGORIES, STYLES } from "@/constants";
@@ -23,7 +24,6 @@ import {
   ActivityIndicator,
   Alert,
   Animated,
-  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -96,7 +96,7 @@ function AnimatedOutfitItem({
         <View style={styles.garmentRowContent}>
           <View style={styles.garmentThumbnail}>
             {hasValidPhoto ? (
-              <Image
+              <Photo
                 source={{ uri: garment.photoUrl }}
                 style={styles.image}
                 onError={onImageError}
@@ -395,7 +395,6 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: "100%",
-    resizeMode: "cover",
   },
   garmentDetails: {
     flex: 1,

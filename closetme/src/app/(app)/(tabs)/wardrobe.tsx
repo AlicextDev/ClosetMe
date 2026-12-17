@@ -1,8 +1,8 @@
+import { Photo } from "@/components/ui/Photo";
+import { SkeletonGarmentGrid } from "@/components/ui/Skeleton";
 import React, { useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { Chip } from "@/components/ui/Chip";
 import { HelpButton } from "@/components/ui/HelpButton";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { TartanCard } from "@/components/ui/TartanCard";
@@ -80,19 +81,13 @@ export default function WardrobeScreen() {
     dot?: string,
   ) {
     return (
-      <Pressable
+      <Chip
         key={key}
+        label={label}
+        selected={isActive}
         onPress={onPress}
-        style={[styles.chip, isActive && styles.chipActive]}
-        accessibilityState={{ selected: isActive }}
-      >
-        {dot ? (
-          <View style={[styles.colorDot, { backgroundColor: dot }]} />
-        ) : null}
-        <Text style={[styles.chipText, isActive && styles.chipTextActive]}>
-          {label}
-        </Text>
-      </Pressable>
+        dotColor={dot}
+      />
     );
   }
 
@@ -306,9 +301,7 @@ export default function WardrobeScreen() {
         ) : null}
 
         {loading && garments.length === 0 ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={colors.text.primary} />
-          </View>
+          <SkeletonGarmentGrid />
         ) : filteredGarments.length === 0 ? (
           renderEmpty()
         ) : (
@@ -334,7 +327,7 @@ export default function WardrobeScreen() {
                   <TartanCard>
                     <View style={styles.imageContainer}>
                       {hasValidPhoto ? (
-                        <Image
+                        <Photo
                           source={{ uri: item.photoUrl }}
                           style={styles.image}
                           onError={() =>
@@ -495,14 +488,6 @@ const styles = StyleSheet.create({
     ...typography.scale.caption,
     color: colors.text.secondary,
   },
-  colorDot: {
-    width: 12,
-    height: 12,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.borderRetro,
-    marginRight: spacing.xs,
-  },
   resultRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -528,33 +513,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenPadding,
     gap: spacing.sm,
   },
-  chip: {
-    flexDirection: "row",
-    height: touchTargets.chip,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-    borderColor: colors.borderRetro,
-    backgroundColor: colors.surface,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   chipActive: {
     backgroundColor: colors.primary.default,
     ...retroShadow.soft,
-  },
-  chipText: {
-    ...typography.scale.small,
-    fontFamily: typography.fontFamily.button,
-    color: colors.text.secondary,
-  },
-  chipTextActive: {
-    color: colors.text.primary,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
   },
   emptyContainer: {
     flex: 1,
@@ -593,7 +554,6 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: "100%",
-    resizeMode: "cover",
   },
   cardInfo: {
     padding: spacing.md,

@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Input } from "@/components/ui/Input";
@@ -16,7 +17,6 @@ import type { CustomOccasion, GarmentStyle } from "@/types";
 import { Feather } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -184,7 +184,7 @@ export default function OccasionsScreen() {
           </View>
 
           {loading ? (
-            <ActivityIndicator size="large" color={colors.text.primary} />
+            <SkeletonList count={3} rowHeight={64} />
           ) : occasions.length === 0 ? (
             <Text style={styles.empty}>
               Você ainda não criou ocasiões. As que criar aparecem em “Pedir
