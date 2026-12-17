@@ -1,3 +1,4 @@
+import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
@@ -25,7 +26,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -259,7 +259,7 @@ export default function TryOnScreen() {
                       ]}
                       accessibilityLabel={g.name}
                     >
-                      <Image
+                      <Photo
                         source={{ uri: g.photoUrl }}
                         style={styles.thumbImage}
                       />
@@ -271,7 +271,7 @@ export default function TryOnScreen() {
 
             {resultUri ? (
               <>
-                <Image source={{ uri: resultUri }} style={styles.result} />
+                <Photo source={{ uri: resultUri }} style={styles.result} />
                 {resultSeconds !== null ? (
                   <Text style={[styles.caption, styles.timing]}>
                     Gerado em {resultSeconds} s
@@ -279,7 +279,7 @@ export default function TryOnScreen() {
                 ) : null}
               </>
             ) : person ? (
-              <Image source={{ uri: person.uri }} style={styles.result} />
+              <Photo source={{ uri: person.uri }} style={styles.result} />
             ) : null}
 
             {generating ? (
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.accent.default,
   },
-  thumbImage: { width: "100%", height: "100%", resizeMode: "cover" },
+  thumbImage: { width: "100%", height: "100%" },
   result: {
     width: "100%",
     aspectRatio: 3 / 4,
@@ -441,7 +441,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.borderRetro,
     marginTop: spacing.md,
-    resizeMode: "cover",
     backgroundColor: colors.surfaceAlt,
   },
   timing: { textAlign: "center", marginTop: spacing.sm },

@@ -1,21 +1,14 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import type React from "react";
 import {
   ActivityIndicator,
-  Animated,
-  Pressable,
   StyleSheet,
   Text,
   View,
   type ViewStyle,
 } from "react-native";
-import {
-  colors,
-  radii,
-  retroShadow,
-  touchTargets,
-  typography,
-} from "../../theme";
+import { colors, radii, touchTargets, typography } from "../../theme";
+import { Pressable3D } from "./Pressable3D";
 
 interface ButtonProps {
   title: string;
@@ -27,6 +20,13 @@ interface ButtonProps {
   style?: ViewStyle;
 }
 
+const BACKGROUND = {
+  primary: colors.primary.default,
+  danger: colors.accent.default,
+  secondary: colors.surface,
+} as const;
+
+/** Botão principal: afunda sobre a sombra ao tocar (Pressable3D). */
 export function Button({
   title,
   onPress,
@@ -37,81 +37,44 @@ export function Button({
   style,
 }: ButtonProps) {
   const isDisabled = disabled || loading;
-  // useState guarda o valor animado sem ler ref durante o render.
-  const [scaleAnim] = useState(() => new Animated.Value(1));
-
-  function handlePressIn() {
-    Animated.spring(scaleAnim, {
-      toValue: 0.95,
-      useNativeDriver: true,
-      speed: 50,
-      bounciness: 4,
-    }).start();
-  }
-
-  function handlePressOut() {
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-      speed: 40,
-      bounciness: 8,
-    }).start();
-  }
-
-  const backgroundColor =
-    variant === "danger"
-      ? colors.accent.default
-      : variant === "secondary"
-        ? colors.surface
-        : colors.primary.default;
-
-  const pressedColor =
-    variant === "danger"
-      ? colors.accent.pressed
-      : variant === "secondary"
-        ? colors.surfaceAlt
-        : colors.primary.pressed;
 
   return (
-    <Animated.View
-      style={[{ transform: [{ scale: scaleAnim }] }, styles.wrapper, style]}
+    <Pressable3D
+      onPress={onPress}
+      disabled={isDisabled}
+      borderRadius={radii.full}
+      depth={{ x: 2, y: 4 }}
+      style={[styles.wrapper, style]}
+      faceStyle={[
+        styles.button,
+        { backgroundColor: BACKGROUND[variant] },
+        isDisabled && styles.disabled,
+      ]}
+      accessibilityLabel={title}
+      accessibilityState={{ busy: loading }}
     >
-      <Pressable
-        onPress={onPress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        disabled={isDisabled}
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor: pressed ? pressedColor : backgroundColor },
-          isDisabled && styles.disabled,
-        ]}
-      >
-        {loading ? (
-          <ActivityIndicator color={colors.text.primary} size="small" />
-        ) : (
-          <View style={styles.contentRow}>
-            {icon && (
-              <MaterialCommunityIcons
-                name={icon}
-                size={20}
-                color={colors.text.primary}
-                style={styles.icon}
-              />
-            )}
-            <Text style={styles.text}>{title}</Text>
-          </View>
-        )}
-      </Pressable>
-    </Animated.View>
+      {loading ? (
+        <ActivityIndicator color={colors.text.primary} size="small" />
+      ) : (
+        <View style={styles.contentRow}>
+          {icon && (
+            <MaterialCommunityIcons
+              name={icon}
+              size={20}
+              color={colors.text.primary}
+              style={styles.icon}
+            />
+          )}
+          <Text style={styles.text}>{title}</Text>
+        </View>
+      )}
+    </Pressable3D>
   );
 }
 
 const styles = StyleSheet.create({
   wrapper: {
     width: "100%",
-    borderRadius: radii.full,
-    ...retroShadow.button3D,
   },
   button: {
     minHeight: touchTargets.button,

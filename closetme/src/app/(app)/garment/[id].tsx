@@ -1,3 +1,5 @@
+import { Photo } from "@/components/ui/Photo";
+import { SkeletonDetail } from "@/components/ui/Skeleton";
 import { TartanCard } from "@/components/ui/TartanCard";
 import { CATEGORIES, COLORS, SEASONS, STYLES } from "@/constants";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -21,7 +23,6 @@ import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -130,11 +131,7 @@ export default function GarmentDetailScreen() {
   }
 
   if (loading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.text.primary} />
-      </View>
-    );
+    return <SkeletonDetail />;
   }
 
   if (!garment) {
@@ -212,7 +209,7 @@ export default function GarmentDetailScreen() {
           <TartanCard style={styles.heroCard} padding={10}>
             <View style={styles.imageBox}>
               {hasValidPhoto ? (
-                <Image
+                <Photo
                   source={{ uri: garment.photoUrl }}
                   style={styles.image}
                   onError={() => setImageError(true)}
@@ -341,7 +338,6 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: "100%",
-    resizeMode: "cover",
   },
   garmentTitle: {
     ...typography.scale.title1,

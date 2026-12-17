@@ -1,3 +1,5 @@
+import { Photo } from "@/components/ui/Photo";
+import { SkeletonList } from "@/components/ui/Skeleton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { TartanCard } from "@/components/ui/TartanCard";
 import { STYLES } from "@/constants";
@@ -16,15 +18,7 @@ import { colors, radii, spacing, typography } from "@/theme";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 function formatWeek(start: Date) {
@@ -97,7 +91,7 @@ export default function WeeklyLooksScreen() {
         </Text>
 
         {loading ? (
-          <ActivityIndicator size="large" color={colors.text.primary} />
+          <SkeletonList count={7} rowHeight={84} />
         ) : error ? (
           <Text style={styles.empty}>
             Não foi possível montar os looks. Verifique sua conexão e tente de
@@ -142,7 +136,7 @@ export default function WeeklyLooksScreen() {
                       {look.garments.map((g) => (
                         <View key={g.id} style={styles.thumb}>
                           {g.photoUrl ? (
-                            <Image
+                            <Photo
                               source={{ uri: g.photoUrl }}
                               style={styles.thumbImage}
                             />
@@ -216,5 +210,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     overflow: "hidden",
   },
-  thumbImage: { width: "100%", height: "100%", resizeMode: "cover" },
+  thumbImage: { width: "100%", height: "100%" },
 });

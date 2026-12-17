@@ -1,10 +1,10 @@
+import { Photo } from '@/components/ui/Photo';
+import { SkeletonGarmentGrid } from '@/components/ui/Skeleton';
 import React, { useCallback, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Platform,
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -162,9 +162,7 @@ export default function SavedOutfitsScreen() {
         </View>
 
         {loading ? (
-          <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color={colors.text.primary} />
-          </View>
+          <SkeletonGarmentGrid count={4} />
         ) : outfits.length === 0 ? (
           <View style={styles.centerContainer}>
             <Feather name="heart" size={56} color={colors.text.secondary} style={styles.emptyIcon} />
@@ -201,7 +199,7 @@ export default function SavedOutfitsScreen() {
                             <View key={idx} style={styles.thumbnailBox}>
                               {garment ? (
                                 hasValidPhoto ? (
-                                  <Image
+                                  <Photo
                                     source={{ uri: garment.photoUrl }}
                                     style={styles.thumbnailImage}
                                     onError={() =>
@@ -351,7 +349,6 @@ const styles = StyleSheet.create({
   thumbnailImage: {
     width: '100%',
     height: '100%',
-    resizeMode: 'cover',
   },
   emptySlot: {
     width: '100%',
