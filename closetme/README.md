@@ -1,56 +1,58 @@
-# Welcome to your Expo app 👋
+# ClosetMe
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Guarda-roupa inteligente: cadastre suas peças, receba sugestões de looks e salve suas combinações.
+App mobile em Expo (React Native) com Supabase (Auth, Postgres, Storage e Edge Functions).
 
-## Get started
+## Estrutura
 
-1. Install dependencies
+| Pasta | Conteúdo |
+| --- | --- |
+| `src/` | App (telas em `src/app`, regras de negócio em `src/features`). Veja `docs/architecture.md`. |
+| `supabase/migrations/` | Esquema do banco: tabelas, regras de acesso (RLS), funções e bucket de fotos. |
+| `supabase/functions/` | Edge Functions: análise da peça com Gemini e remoção de fundo. Guardam as chaves de API. |
+
+## Configuração
+
+Tudo funciona no **plano gratuito** do Supabase (sem cartão). Projetos gratuitos são pausados
+após 1 semana sem uso; para reativar, abra o projeto no painel e clique em *Restore*.
+
+1. **Crie o projeto** em [supabase.com/dashboard](https://supabase.com/dashboard). Região sugerida:
+   *South America (São Paulo)*.
+2. **Crie o banco:** no painel, abra *SQL Editor* e rode, em ordem, cada arquivo
+   de `supabase/migrations/` (cole o conteúdo e clique em *Run*):
+   `20261216000000_initial_schema.sql` e depois `20261217000000_table_grants.sql`.
+3. **Variáveis do app:** copie `.env.example` para `.env` e preencha com a URL do projeto e a
+   *Publishable key* (*Project Settings > API Keys*). O `.env` não vai para o git.
+4. **Segredos das APIs de IA:** em *Edge Functions > Secrets*, cadastre `GEMINI_API_KEY` e
+   `POOF_API_KEY`.
+5. **Publique as Edge Functions** com o Supabase CLI (não precisa instalar, roda com `npx`):
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <id-do-projeto>
+   npx supabase functions deploy analyze-garment
+   npx supabase functions deploy remove-garment-background
+   ```
+
+6. **Confirmação de e-mail (opcional):** por padrão o Supabase pede que o usuário confirme o
+   e-mail antes do primeiro login, e o servidor de e-mail gratuito envia poucos e-mails por hora.
+   Para testes, dá para desligar em *Authentication > Sign In / Providers > Email > Confirm email*.
+7. **Rode o app:**
 
    ```bash
    npm install
-   ```
-
-2. Start the app
-
-   ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+### Atualizar os tipos do banco
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Depois de mudar o esquema, regenere `src/types/database.ts`:
 
 ```bash
-npm run reset-project
+npx supabase gen types typescript --project-id <id-do-projeto> > src/types/database.ts
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Scripts
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `npm start`: inicia o Expo.
+- `npm run lint`: ESLint.
