@@ -32,6 +32,12 @@ const MENU: {
     subtitle: "Crie ocasiões além de trabalho, passeio e estudo",
     icon: "calendar",
   },
+  {
+    route: "/help",
+    title: "Ajuda",
+    subtitle: "Como usar cada parte do ClosetMe",
+    icon: "help-circle",
+  },
 ];
 
 export default function ProfileScreen() {

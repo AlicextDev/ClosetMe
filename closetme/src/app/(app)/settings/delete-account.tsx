@@ -76,7 +76,7 @@ export default function DeleteAccountScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          <ScreenHeader title="Excluir conta" />
+          <ScreenHeader title="Excluir conta" helpTopic="account" />
 
           <View style={styles.warning}>
             <Feather

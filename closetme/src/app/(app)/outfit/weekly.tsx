@@ -90,7 +90,7 @@ export default function WeeklyLooksScreen() {
   return (
     <SafeAreaView style={styles.outer} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader title="Looks da semana" />
+        <ScreenHeader title="Looks da semana" helpTopic="weekly" />
         <Text style={styles.subtitle}>
           Semana de {formatWeek(getWeekStart(today))}. Toque em um look para ver
           e salvar.

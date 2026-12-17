@@ -136,7 +136,7 @@ export default function TryOnScreen() {
     return (
       <SafeAreaView style={styles.outer} edges={["top"]}>
         <ScrollView contentContainerStyle={styles.content}>
-          <ScreenHeader title="Provador virtual" />
+          <ScreenHeader title="Provador virtual" helpTopic="try-on" />
           <View style={styles.card}>
             <Feather name="shield" size={28} color={colors.text.primary} />
             <Text style={styles.cardTitle}>Autorização de uso da imagem</Text>
@@ -186,7 +186,7 @@ export default function TryOnScreen() {
   return (
     <SafeAreaView style={styles.outer} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader title="Provador virtual" />
+        <ScreenHeader title="Provador virtual" helpTopic="try-on" />
 
         {/* Foto própria (UC23) */}
         {!person ? (
