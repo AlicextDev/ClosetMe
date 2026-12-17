@@ -182,9 +182,12 @@ Você pode retirá-la quando quiser, em **Perfil > Preferências**.
    - de preferência com roupa justa e fundo simples.
 3. Escolha o modo:
    - **Com IA:** toque na peça de cima que quer provar e depois em **Provar com IA**. Aguarde o
-     resultado. Para tentar outra peça, escolha-a e toque em **Provar de novo**.
-   - **Sem IA:** marque as peças na lista. Arraste cada peça até o lugar certo. Toque numa peça
-     e use **+** e **−** para mudar o tamanho.
+     resultado; enquanto isso, a tela mostra as etapas e os segundos. O resultado aparece num
+     comparador: arraste a alça para os lados para ver a foto original e a foto com a peça.
+     Para tentar outra peça, escolha-a e toque em **Provar de novo**.
+   - **Sem IA:** marque as peças na lista. Arraste cada peça até o lugar certo. Faça pinça com
+     dois dedos para mudar o tamanho e gire os dedos para girar a peça. Também dá para tocar
+     numa peça e usar os botões de diminuir, aumentar, girar e voltar ao lugar.
 4. Para usar outra foto, toque em **Trocar foto**.
 
 > O serviço de IA é gratuito e compartilhado com outras pessoas. Em horários de muito uso ele
