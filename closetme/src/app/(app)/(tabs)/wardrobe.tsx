@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { HelpButton } from "@/components/ui/HelpButton";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { TartanCard } from "@/components/ui/TartanCard";
 import { CATEGORIES, COLORS, SEASONS, STYLES } from "@/constants";
@@ -155,14 +156,17 @@ export default function WardrobeScreen() {
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>Minhas peças</Text>
-          <Pressable
-            hitSlop={8}
-            onPress={() => router.push("/garment/new" as any)}
-            style={styles.addButton}
-            accessibilityLabel="Cadastrar peça"
-          >
-            <Feather name="plus" size={24} color={colors.text.primary} />
-          </Pressable>
+          <View style={styles.headerActions}>
+            <HelpButton topic="wardrobe" />
+            <Pressable
+              hitSlop={8}
+              onPress={() => router.push("/garment/new" as any)}
+              style={styles.addButton}
+              accessibilityLabel="Cadastrar peça"
+            >
+              <Feather name="plus" size={24} color={colors.text.primary} />
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.searchRow}>
@@ -368,6 +372,11 @@ export default function WardrobeScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
   outerContainer: {
     flex: 1,
     backgroundColor: colors.background,

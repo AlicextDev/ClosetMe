@@ -23,6 +23,7 @@ import type {
   Occasion,
   UserPreferences,
 } from "@/types";
+import { HelpButton } from "@/components/ui/HelpButton";
 import { Feather } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -129,14 +130,17 @@ export default function LooksScreen() {
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>Pedir look</Text>
-          <Pressable
-            hitSlop={8}
-            onPress={() => router.push("/outfit/saved" as any)}
-            style={styles.heartButton}
-            accessibilityLabel="Looks salvos"
-          >
-            <Feather name="heart" size={22} color={colors.accent.default} />
-          </Pressable>
+          <View style={styles.headerActions}>
+            <HelpButton topic="looks" />
+            <Pressable
+              hitSlop={8}
+              onPress={() => router.push("/outfit/saved" as any)}
+              style={styles.heartButton}
+              accessibilityLabel="Looks salvos"
+            >
+              <Feather name="heart" size={22} color={colors.accent.default} />
+            </Pressable>
+          </View>
         </View>
 
         <ScrollView
@@ -252,6 +256,11 @@ export default function LooksScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
   outerContainer: {
     flex: 1,
     backgroundColor: colors.background,

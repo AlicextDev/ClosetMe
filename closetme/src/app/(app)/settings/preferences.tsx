@@ -109,7 +109,7 @@ export default function PreferencesScreen() {
   return (
     <SafeAreaView style={styles.outer} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader title="Preferências" />
+        <ScreenHeader title="Preferências" helpTopic="preferences" />
 
         {loading ? (
           <ActivityIndicator size="large" color={colors.text.primary} />

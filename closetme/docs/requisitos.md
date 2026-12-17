@@ -50,10 +50,19 @@ Caminhos relativos à pasta `closetme/`.
 | RNF08 | Disponibilidade de 99% | Depende do Supabase (o plano gratuito pausa projetos após 1 semana sem uso). |
 | RNF09 | Provador em até 30 s | Com IA: ≈ 24 s nos testes, tempo mostrado ao usuário e registrado; sujeito à fila da GPU gratuita (limite de 120 s). Sem IA: instantâneo. Veja [desempenho.md](desempenho.md). |
 | RNF10 | Integridade dos dados | Restrições `check` no banco; operações compostas em transação (`save_outfit`, `delete_garment`); cascata ao excluir usuário. |
-| RNF11 | Uso sem treinamento | Textos de ajuda nas telas (filtros, provador, preferências) e mensagens de estado vazio. |
+| RNF11 | Uso sem treinamento | Ajuda On-line no app (`src/app/(app)/help.tsx`, botão **?** nas telas), textos de ajuda e mensagens de estado vazio; [Manual do Usuário](manual-do-usuario.md). |
 | RNF12 | Informações organizadas e legíveis | Cartões com nome, cor, tamanho e estação; contador de resultados na busca. |
 | RNF13 | LGPD | Consentimento explícito, exclusão completa da conta, dados mínimos (a foto pessoal não é armazenada). |
 | RNF14 | Consentimento para a imagem | Pedido no primeiro uso do provador; registrado em `user_preferences.try_on_consent_at`; revogável nas Preferências; a foto só vai ao serviço do provador. |
+
+## Documentação do produto
+
+| Documento pedido no Documento de Visão | Onde está |
+| :--- | :--- |
+| Manual do Usuário | [docs/manual-do-usuario.md](manual-do-usuario.md) |
+| Ajuda On-line | Tela **Perfil > Ajuda** e botão **?** nas telas (`src/features/help/helpContent.ts`) |
+| Guia de Instalação e Configuração | [docs/guia-de-instalacao.md](guia-de-instalacao.md) |
+| Arquivo Leia-me | [README.md](../README.md) (descrição, problemas conhecidos e versões) |
 
 ## Limitações conhecidas
 

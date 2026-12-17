@@ -147,7 +147,7 @@ export default function OccasionsScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          <ScreenHeader title="Minhas ocasiões" />
+          <ScreenHeader title="Minhas ocasiões" helpTopic="occasions" />
 
           <View style={styles.formCard}>
             <Text style={styles.formTitle}>

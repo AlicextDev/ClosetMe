@@ -3,6 +3,16 @@
 Guarda-roupa inteligente: cadastre suas peças, receba sugestões de looks e salve suas combinações.
 App mobile em Expo (React Native) com Supabase (Auth, Postgres, Storage e Edge Functions).
 
+## Documentação
+
+| Documento | Para quem |
+| --- | --- |
+| [Manual do Usuário](docs/manual-do-usuario.md) | Quem usa o app: cada funcionalidade, passo a passo. Também disponível no app em **Perfil > Ajuda** e no **?** de cada tela. |
+| [Guia de Instalação e Configuração](docs/guia-de-instalacao.md) | Quem vai instalar: Supabase, chaves de IA e o app no celular, com solução de problemas. |
+| [Arquitetura](docs/architecture.md) | Quem desenvolve: organização do código, banco e fluxos. |
+| [Requisitos](docs/requisitos.md) | Cada requisito do Documento de Visão e onde está implementado. |
+| [Desempenho](docs/desempenho.md) | Como medir a abertura e o provador, e os resultados. |
+
 ## Estrutura
 
 | Pasta | Conteúdo |
@@ -13,6 +23,9 @@ App mobile em Expo (React Native) com Supabase (Auth, Postgres, Storage e Edge F
 | `supabase/functions/` | Edge Functions: análise da peça com Gemini, remoção de fundo, provador virtual e exclusão de conta. Guardam as chaves de API. |
 
 ## Configuração
+
+Resumo para desenvolvedores; o passo a passo detalhado está no
+[Guia de Instalação](docs/guia-de-instalacao.md).
 
 Tudo funciona no **plano gratuito** do Supabase (sem cartão). Projetos gratuitos são pausados
 após 1 semana sem uso; para reativar, abra o projeto no painel e clique em *Restore*.
@@ -75,3 +88,23 @@ npx supabase gen types typescript --project-id <id-do-projeto> > src/types/datab
   provador e exclusão completa da conta.
 
 Os testes também rodam no GitHub Actions a cada push e pull request.
+
+## Problemas conhecidos
+
+- **Provador com IA:** usa uma GPU gratuita e compartilhada do Hugging Face. Pode haver fila ou
+  indisponibilidade; o app avisa e o modo sem IA continua funcionando. Veste só peças de cima,
+  com limite de 5 provas por dia por usuário. O modelo (IDM-VTON) tem licença não comercial.
+- **Aviso semanal:** é uma notificação local do celular; não existe na versão para navegador.
+- **Projeto gratuito do Supabase:** pausa após 1 semana sem uso (reative com *Restore*).
+- **Confirmação de e-mail:** o servidor de e-mail gratuito do Supabase envia poucos e-mails por hora.
+
+## Versões
+
+| Versão | Novidades |
+| --- | --- |
+| Fase 6 | Manual do Usuário, Ajuda On-line no app, Guia de Instalação, rastreabilidade dos requisitos, exclusão de look salvo. |
+| Fase 5 | Provador virtual com e sem IA, com autorização de uso da imagem. |
+| Fase 4 | Looks da semana e aviso semanal. |
+| Fase 3 | Preferências, ocasiões personalizadas e exclusão de conta. |
+| Fase 2 | Busca, filtros, edição de peça, tamanho e novas cores. |
+| Fase 1 | Migração para o Supabase, segurança (RLS, fotos privadas) e base do app. |

@@ -89,6 +89,13 @@ export default function AppLayout() {
         }}
       />
       <Stack.Screen
+        name="help"
+        options={{
+          headerShown: false,
+          animation: "slide_from_right",
+        }}
+      />
+      <Stack.Screen
         name="tryon"
         options={{
           headerShown: false,

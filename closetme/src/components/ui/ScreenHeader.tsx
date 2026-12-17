@@ -1,3 +1,4 @@
+import type { HelpTopicId } from "@/features/help/helpContent";
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -9,9 +10,19 @@ import {
   touchTargets,
   typography,
 } from "../../theme";
+import { HelpButton } from "./HelpButton";
 
-/** Cabeçalho com botão de voltar, usado nas telas internas. */
-export function ScreenHeader({ title }: { title: string }) {
+/**
+ * Cabeçalho com botão de voltar, usado nas telas internas. Com `helpTopic`,
+ * mostra o botão "?" da Ajuda On-line.
+ */
+export function ScreenHeader({
+  title,
+  helpTopic,
+}: {
+  title: string;
+  helpTopic?: HelpTopicId;
+}) {
   return (
     <View style={styles.header}>
       <Pressable
@@ -25,7 +36,11 @@ export function ScreenHeader({ title }: { title: string }) {
       <Text style={styles.title} numberOfLines={1}>
         {title}
       </Text>
-      <View style={{ width: touchTargets.chip }} />
+      {helpTopic ? (
+        <HelpButton topic={helpTopic} />
+      ) : (
+        <View style={{ width: touchTargets.chip }} />
+      )}
     </View>
   );
 }
