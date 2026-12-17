@@ -1,8 +1,16 @@
-import { colors, radii, typography } from "@/theme";
+import { haptics } from "@/lib/haptics";
+import { colors, motion, radii, typography } from "@/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import React from "react";
-import { StyleSheet, View } from "react-native";
+import React, { useEffect } from "react";
+import { StyleSheet } from "react-native";
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+} from "react-native-reanimated";
 
 function TabIcon({
   name,
@@ -11,20 +19,55 @@ function TabIcon({
   name: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
   focused: boolean;
 }) {
+  const active = useSharedValue(focused ? 1 : 0);
+  const bounce = useSharedValue(1);
+
+  useEffect(() => {
+    active.value = withSpring(focused ? 1 : 0, motion.spring.gentle);
+    if (focused) {
+      bounce.value = withSequence(
+        withSpring(1.18, motion.spring.bouncy),
+        withSpring(1, motion.spring.press),
+      );
+    }
+  }, [focused, active, bounce]);
+
+  const pillStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(
+      active.value,
+      [0, 1],
+      ["rgba(0,0,0,0)", colors.primary.default],
+    ),
+    borderColor: interpolateColor(
+      active.value,
+      [0, 1],
+      ["rgba(0,0,0,0)", colors.borderRetro],
+    ),
+    transform: [{ scaleX: 0.7 + active.value * 0.3 }],
+  }));
+
+  const iconStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: bounce.value }],
+  }));
+
   return (
-    <View style={[styles.iconPill, focused && styles.iconPillActive]}>
-      <MaterialCommunityIcons
-        name={name}
-        size={22}
-        color={focused ? colors.text.primary : colors.text.secondary}
-      />
-    </View>
+    <Animated.View style={styles.iconSlot}>
+      <Animated.View style={[styles.iconPill, pillStyle]} />
+      <Animated.View style={iconStyle}>
+        <MaterialCommunityIcons
+          name={name}
+          size={22}
+          color={focused ? colors.text.primary : colors.text.secondary}
+        />
+      </Animated.View>
+    </Animated.View>
   );
 }
 
 export default function TabsLayout() {
   return (
     <Tabs
+      screenListeners={{ tabPress: () => haptics.select() }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.text.primary,
@@ -76,16 +119,19 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  iconPill: {
+  iconSlot: {
     width: 52,
     height: 32,
-    borderRadius: radii.full,
     alignItems: "center",
     justifyContent: "center",
   },
-  iconPillActive: {
-    backgroundColor: colors.primary.default,
+  iconPill: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: radii.full,
     borderWidth: 1.5,
-    borderColor: colors.borderRetro,
   },
 });

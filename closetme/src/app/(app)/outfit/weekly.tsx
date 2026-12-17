@@ -14,11 +14,20 @@ import {
 import { listCustomOccasions } from "@/features/profile/services/occasionService";
 import { getPreferences } from "@/features/profile/services/preferencesService";
 import { listGarments } from "@/features/wardrobe/services/garmentService";
-import { colors, radii, spacing, typography } from "@/theme";
+import {
+  colors,
+  motion,
+  radii,
+  spacing,
+  staggerDelay,
+  typography,
+} from "@/theme";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { Pressable3D } from "@/components/ui/Pressable3D";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 function formatWeek(start: Date) {
@@ -111,54 +120,67 @@ export default function WeeklyLooksScreen() {
             </Text>
           </View>
         ) : (
-          looks.map((look) => {
+          looks.map((look, index) => {
             const styleLabel =
               STYLES.find((s) => s.id === look.style)?.label ?? look.style;
             const isToday = look.day === todayIndex;
             return (
-              <Pressable
+              <Animated.View
                 key={look.day}
-                onPress={() => openLook(look)}
+                entering={FadeInDown.delay(staggerDelay(index))
+                  .springify()
+                  .damping(motion.spring.gentle.damping)
+                  .stiffness(motion.spring.gentle.stiffness)}
                 style={styles.lookPressable}
               >
-                <TartanCard padding={6}>
-                  <View style={styles.lookCard}>
-                    <View style={styles.lookHeader}>
-                      <Text style={styles.day}>
-                        {WEEKDAY_LABELS[look.day]}
-                        {isToday ? " · hoje" : ""}
-                      </Text>
-                      <Text style={styles.meta}>
-                        {getWeeklyOccasionLabel(look)} · {styleLabel}
-                      </Text>
+                <Pressable3D
+                  flat
+                  borderRadius={radii.card}
+                  onPress={() => openLook(look)}
+                  accessibilityLabel={`Look de ${WEEKDAY_LABELS[look.day]}`}
+                >
+                  <TartanCard
+                    padding={6}
+                    style={isToday ? styles.todayCard : undefined}
+                  >
+                    <View style={styles.lookCard}>
+                      <View style={styles.lookHeader}>
+                        <Text style={styles.day}>
+                          {WEEKDAY_LABELS[look.day]}
+                          {isToday ? " · hoje" : ""}
+                        </Text>
+                        <Text style={styles.meta}>
+                          {getWeeklyOccasionLabel(look)} · {styleLabel}
+                        </Text>
+                      </View>
+                      <View style={styles.thumbs}>
+                        {look.garments.map((g) => (
+                          <View key={g.id} style={styles.thumb}>
+                            {g.photoUrl ? (
+                              <Photo
+                                source={{ uri: g.photoUrl }}
+                                style={styles.thumbImage}
+                              />
+                            ) : (
+                              <MaterialCommunityIcons
+                                name="hanger"
+                                size={24}
+                                color={colors.text.secondary}
+                              />
+                            )}
+                          </View>
+                        ))}
+                        <Feather
+                          name="chevron-right"
+                          size={20}
+                          color={colors.text.secondary}
+                          style={{ marginLeft: "auto" }}
+                        />
+                      </View>
                     </View>
-                    <View style={styles.thumbs}>
-                      {look.garments.map((g) => (
-                        <View key={g.id} style={styles.thumb}>
-                          {g.photoUrl ? (
-                            <Photo
-                              source={{ uri: g.photoUrl }}
-                              style={styles.thumbImage}
-                            />
-                          ) : (
-                            <MaterialCommunityIcons
-                              name="hanger"
-                              size={24}
-                              color={colors.text.secondary}
-                            />
-                          )}
-                        </View>
-                      ))}
-                      <Feather
-                        name="chevron-right"
-                        size={20}
-                        color={colors.text.secondary}
-                        style={{ marginLeft: "auto" }}
-                      />
-                    </View>
-                  </View>
-                </TartanCard>
-              </Pressable>
+                  </TartanCard>
+                </Pressable3D>
+              </Animated.View>
             );
           })
         )}
@@ -188,6 +210,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   lookPressable: { marginBottom: spacing.lg },
+  todayCard: { backgroundColor: colors.primary.default },
   lookCard: {
     backgroundColor: colors.surface,
     padding: spacing.md,

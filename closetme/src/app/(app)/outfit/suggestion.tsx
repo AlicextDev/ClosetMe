@@ -1,5 +1,8 @@
 import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
+import { SkeletonList } from "@/components/ui/Skeleton";
+import { HeartBurst } from "@/features/outfits/components/HeartBurst";
+import { haptics } from "@/lib/haptics";
 import { TartanCard } from "@/components/ui/TartanCard";
 import { CATEGORIES, STYLES } from "@/constants";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -10,6 +13,7 @@ import {
 import { getGarmentById } from "@/features/wardrobe/services/garmentService";
 import {
   colors,
+  motion,
   radii,
   retroShadow,
   spacing,
@@ -19,11 +23,10 @@ import {
 import type { Garment, GarmentCategory, GarmentStyle, Occasion } from "@/types";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Animated, { FadeInUp, ZoomIn } from "react-native-reanimated";
 import {
-  ActivityIndicator,
   Alert,
-  Animated,
   Platform,
   Pressable,
   ScrollView,
@@ -64,34 +67,18 @@ function AnimatedOutfitItem({
   hasError: boolean;
   onImageError: () => void;
 }) {
-  const [translateY] = useState(() => new Animated.Value(-24));
-  const [opacity] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 280,
-        delay: index * 120,
-        useNativeDriver: true,
-      }),
-      Animated.spring(translateY, {
-        toValue: 0,
-        delay: index * 120,
-        speed: 14,
-        bounciness: 6,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [index, opacity, translateY]);
-
   const catLabel =
     CATEGORIES.find((c) => c.id === garment.category)?.label ||
     garment.category;
   const hasValidPhoto = Boolean(garment.photoUrl) && !hasError;
 
   return (
-    <Animated.View style={{ opacity, transform: [{ translateY }] }}>
+    <Animated.View
+      entering={FadeInUp.delay(index * 120)
+        .springify()
+        .damping(motion.spring.bouncy.damping)
+        .stiffness(motion.spring.bouncy.stiffness)}
+    >
       <TartanCard padding={6}>
         <View style={styles.garmentRowContent}>
           <View style={styles.garmentThumbnail}>
@@ -138,6 +125,8 @@ export default function OutfitSuggestionScreen() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(params.alreadySaved === "1");
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [showBurst, setShowBurst] = useState(false);
+  const hideBurst = useCallback(() => setShowBurst(false), []);
 
   useEffect(() => {
     async function loadGarments() {
@@ -192,6 +181,8 @@ export default function OutfitSuggestionScreen() {
         garmentIds: params.garmentIds ? params.garmentIds.split(",") : [],
       });
       setSaved(true);
+      setShowBurst(true);
+      haptics.success();
     } catch (err) {
       console.warn("[ClosetMe] Erro ao salvar look:", err);
       if (Platform.OS === "web") {
@@ -241,21 +232,27 @@ export default function OutfitSuggestionScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.badgesRow}>
-            <View style={styles.badgePrimary}>
+            <Animated.View
+              entering={ZoomIn.springify().damping(
+                motion.spring.bouncy.damping,
+              )}
+              style={styles.badgePrimary}
+            >
               <Text style={styles.badgeText}>{occasionLabel}</Text>
-            </View>
-            <View style={styles.badgeSecondary}>
+            </Animated.View>
+            <Animated.View
+              entering={ZoomIn.delay(motion.stagger * 2)
+                .springify()
+                .damping(motion.spring.bouncy.damping)}
+              style={styles.badgeSecondary}
+            >
               <Text style={styles.badgeText}>{styleLabel}</Text>
-            </View>
+            </Animated.View>
           </View>
 
           <View style={styles.verticalOutfitStack}>
             {loading ? (
-              <ActivityIndicator
-                size="large"
-                color={colors.text.primary}
-                style={{ margin: 40 }}
-              />
+              <SkeletonList count={3} rowHeight={104} />
             ) : (
               garments.map((g, index) => (
                 <AnimatedOutfitItem
@@ -303,6 +300,7 @@ export default function OutfitSuggestionScreen() {
             style={styles.tryOnButton}
           />
         </ScrollView>
+        {showBurst ? <HeartBurst onDone={hideBurst} /> : null}
       </View>
     </View>
   );

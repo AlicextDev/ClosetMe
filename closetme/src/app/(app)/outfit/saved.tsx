@@ -1,6 +1,7 @@
 import { Photo } from '@/components/ui/Photo';
 import { SkeletonGarmentGrid } from '@/components/ui/Skeleton';
 import React, { useCallback, useState } from 'react';
+import Animated, { FadeInDown, LinearTransition, ZoomOut } from 'react-native-reanimated';
 import {
   Alert,
   FlatList,
@@ -22,7 +23,16 @@ import {
   listSavedOutfits,
 } from '@/features/outfits/services/outfitService';
 import { listGarments } from '@/features/wardrobe/services/garmentService';
-import { colors, radii, retroShadow, spacing, touchTargets, typography } from '@/theme';
+import {
+  colors,
+  motion,
+  radii,
+  retroShadow,
+  spacing,
+  staggerDelay,
+  touchTargets,
+  typography,
+} from '@/theme';
 import type { Garment, GarmentCategory, Outfit } from '@/types';
 
 const CATEGORY_ORDER: Record<GarmentCategory, number> = {
@@ -179,14 +189,20 @@ export default function SavedOutfitsScreen() {
             columnWrapperStyle={styles.columnWrapper}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => {
+            renderItem={({ item, index }) => {
               const outfitGarments = getOutfitGarments(item);
 
               return (
-                <Pressable
-                  onPress={() => handleOpenOutfit(item)}
+                <Animated.View
                   style={styles.cardPressable}
+                  entering={FadeInDown.delay(staggerDelay(index))
+                    .springify()
+                    .damping(motion.spring.gentle.damping)
+                    .stiffness(motion.spring.gentle.stiffness)}
+                  exiting={ZoomOut.duration(motion.duration.fast)}
+                  layout={LinearTransition.springify().damping(motion.spring.gentle.damping)}
                 >
+                <Pressable onPress={() => handleOpenOutfit(item)}>
                   <TartanCard padding={6}>
                     <View style={styles.cardInner}>
                       <View style={styles.thumbnailsGrid}>
@@ -246,6 +262,7 @@ export default function SavedOutfitsScreen() {
                     </View>
                   </TartanCard>
                 </Pressable>
+                </Animated.View>
               );
             }}
           />
