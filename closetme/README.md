@@ -8,6 +8,7 @@ App mobile em Expo (React Native) com Supabase (Auth, Postgres, Storage e Edge F
 | Pasta | Conteúdo |
 | --- | --- |
 | `src/` | App (telas em `src/app`, regras de negócio em `src/features`). Veja `docs/architecture.md`. |
+| `docs/` | Arquitetura, glossário e `requisitos.md` (cada requisito do Documento de Visão e onde está implementado). |
 | `supabase/migrations/` | Esquema do banco: tabelas, regras de acesso (RLS), funções e bucket de fotos. |
 | `supabase/functions/` | Edge Functions: análise da peça com Gemini, remoção de fundo, provador virtual e exclusão de conta. Guardam as chaves de API. |
 

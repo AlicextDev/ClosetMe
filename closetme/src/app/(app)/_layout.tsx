@@ -5,7 +5,7 @@ import {
 } from "@/features/notifications/weeklyNotification";
 import { getPreferences } from "@/features/profile/services/preferencesService";
 import * as Notifications from "expo-notifications";
-import { router, Stack } from "expo-router";
+import { Redirect, router, Stack } from "expo-router";
 import { useEffect } from "react";
 import { Platform } from "react-native";
 import { colors } from "../../theme";
@@ -44,7 +44,13 @@ function useWeeklyNotification() {
 }
 
 export default function AppLayout() {
+  const { user, isLoading } = useAuth();
   useWeeklyNotification();
+
+  // Telas internas exigem login, mesmo abertas por link direto (RNF03).
+  if (!isLoading && !user) {
+    return <Redirect href="/(auth)/sign-in" />;
+  }
 
   return (
     <Stack

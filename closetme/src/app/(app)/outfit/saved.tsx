@@ -1,7 +1,9 @@
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
+  Platform,
   Image,
   Pressable,
   StyleSheet,
@@ -14,7 +16,11 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { TartanCard } from '@/components/ui/TartanCard';
 import { STYLES } from '@/constants';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { getOutfitOccasionLabel, listSavedOutfits } from '@/features/outfits/services/outfitService';
+import {
+  deleteSavedOutfit,
+  getOutfitOccasionLabel,
+  listSavedOutfits,
+} from '@/features/outfits/services/outfitService';
 import { listGarments } from '@/features/wardrobe/services/garmentService';
 import { colors, radii, retroShadow, spacing, touchTargets, typography } from '@/theme';
 import type { Garment, GarmentCategory, Outfit } from '@/types';
@@ -102,6 +108,32 @@ export default function SavedOutfitsScreen() {
       .slice(0, 4);
   }
 
+  /** Exclui um look salvo; as peças continuam no guarda-roupa (RF26 / UC26). */
+  function handleDeleteOutfit(item: Outfit) {
+    if (!user) return;
+    const title = getOutfitTitle(item);
+    const execute = async () => {
+      try {
+        await deleteSavedOutfit(user.uid, item.id);
+        setOutfits((prev) => prev.filter((o) => o.id !== item.id));
+        if (Platform.OS === 'web') window.alert('Look excluído.');
+        else Alert.alert('Look excluído', 'As peças continuam no seu guarda-roupa.');
+      } catch {
+        if (Platform.OS === 'web') window.alert('Não foi possível excluir o look.');
+        else Alert.alert('Erro', 'Não foi possível excluir o look.');
+      }
+    };
+    const message = `Excluir o look "${title}"? As peças continuam no seu guarda-roupa.`;
+    if (Platform.OS === 'web') {
+      if (window.confirm(message)) execute();
+      return;
+    }
+    Alert.alert('Excluir look', message, [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Excluir', style: 'destructive', onPress: execute },
+    ]);
+  }
+
   function handleOpenOutfit(item: Outfit) {
     router.push({
       pathname: '/outfit/suggestion' as any,
@@ -138,7 +170,7 @@ export default function SavedOutfitsScreen() {
             <Feather name="heart" size={56} color={colors.text.secondary} style={styles.emptyIcon} />
             <Text style={styles.emptyTitle}>Nenhum look salvo ainda</Text>
             <Text style={styles.emptySubtitle}>
-              Gere looks na aba "Looks" e salve suas combinações favoritas aqui.
+              Gere looks em “Pedir look” e salve suas combinações favoritas aqui.
             </Text>
           </View>
         ) : (
@@ -202,7 +234,16 @@ export default function SavedOutfitsScreen() {
                         >
                           {getOutfitTitle(item)}
                         </Text>
-                        <Text style={styles.cardDate}>{getOutfitDate(item.createdAt)}</Text>
+                        <View style={styles.cardFooter}>
+                          <Text style={styles.cardDate}>{getOutfitDate(item.createdAt)}</Text>
+                          <Pressable
+                            hitSlop={10}
+                            onPress={() => handleDeleteOutfit(item)}
+                            accessibilityLabel={`Excluir look ${getOutfitTitle(item)}`}
+                          >
+                            <Feather name="trash-2" size={16} color={colors.semantic.error.text} />
+                          </Pressable>
+                        </View>
                       </View>
                     </View>
                   </TartanCard>
@@ -323,6 +364,11 @@ const styles = StyleSheet.create({
   cardTitle: {
     ...typography.scale.button,
     color: colors.text.primary,
+  },
+  cardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   cardDate: {
     ...typography.scale.caption,
