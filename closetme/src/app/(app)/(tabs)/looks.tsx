@@ -9,8 +9,10 @@ import {
   getPreferences,
 } from "@/features/profile/services/preferencesService";
 import { useGarments } from "@/features/wardrobe/hooks/useGarments";
+import { haptics } from "@/lib/haptics";
 import {
   colors,
+  motion,
   radii,
   retroShadow,
   spacing,
@@ -26,9 +28,53 @@ import type {
 import { HelpButton } from "@/components/ui/HelpButton";
 import { Feather } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+/** Aviso que entra com fade e balança para chamar a atenção. */
+function WarningCard({ message }: { message: string }) {
+  const shake = useSharedValue(0);
+
+  useEffect(() => {
+    const step = { duration: motion.duration.instant / 2 };
+    shake.value = withSequence(
+      withTiming(-8, step),
+      withTiming(8, step),
+      withTiming(-5, step),
+      withTiming(5, step),
+      withTiming(0, step),
+    );
+    haptics.warning();
+  }, [message, shake]);
+
+  const shakeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shake.value }],
+  }));
+
+  return (
+    <Animated.View
+      entering={FadeIn.duration(motion.duration.fast)}
+      exiting={FadeOut.duration(motion.duration.fast)}
+      style={[styles.warningCard, shakeStyle]}
+    >
+      <Feather
+        name="alert-circle"
+        size={20}
+        color={colors.semantic.warning.text}
+      />
+      <Text style={styles.warningText}>{message}</Text>
+    </Animated.View>
+  );
+}
 
 export default function LooksScreen() {
   const { user } = useAuth();
@@ -211,37 +257,17 @@ export default function LooksScreen() {
 
           <Text style={styles.sectionTitle}>Qual estilo?</Text>
           <View style={styles.chipsRow}>
-            {STYLES.map((st) => {
-              const isSelected = selectedStyle === st.id;
-              return (
-                <Pressable
-                  key={st.id}
-                  onPress={() => handleSelectStyle(st.id)}
-                  style={[styles.chip, isSelected && styles.chipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      isSelected && styles.chipTextActive,
-                    ]}
-                  >
-                    {st.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {STYLES.map((st) => (
+              <Chip
+                key={st.id}
+                label={st.label}
+                selected={selectedStyle === st.id}
+                onPress={() => handleSelectStyle(st.id)}
+              />
+            ))}
           </View>
 
-          {missingMessage && (
-            <View style={styles.warningCard}>
-              <Feather
-                name="alert-circle"
-                size={20}
-                color={colors.semantic.warning.text}
-              />
-              <Text style={styles.warningText}>{missingMessage}</Text>
-            </View>
-          )}
+          {missingMessage ? <WarningCard message={missingMessage} /> : null}
 
           <Button
             title="Gerar look"
@@ -333,28 +359,6 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing.sm,
     marginBottom: spacing.xxxl,
-  },
-  chip: {
-    height: touchTargets.chip,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-    borderColor: colors.borderRetro,
-    backgroundColor: colors.surface,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  chipActive: {
-    backgroundColor: colors.primary.default,
-    ...retroShadow.soft,
-  },
-  chipText: {
-    ...typography.scale.small,
-    fontFamily: typography.fontFamily.button,
-    color: colors.text.secondary,
-  },
-  chipTextActive: {
-    color: colors.text.primary,
   },
   warningCard: {
     flexDirection: "row",
