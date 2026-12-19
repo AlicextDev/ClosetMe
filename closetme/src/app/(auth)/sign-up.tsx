@@ -1,7 +1,10 @@
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { translateAuthError } from "@/features/auth/services/authService";
+import {
+  MIN_PASSWORD_LENGTH,
+  translateAuthError,
+} from "@/features/auth/services/authService";
 import {
   colors,
   radii,
@@ -41,8 +44,11 @@ export default function SignUpScreen() {
       return;
     }
 
-    if (password.length < 6) {
-      Alert.alert("Senha curta", "A senha precisa ter no mínimo 6 caracteres.");
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      Alert.alert(
+        "Senha curta",
+        `A senha precisa ter no mínimo ${MIN_PASSWORD_LENGTH} caracteres.`,
+      );
       return;
     }
 
@@ -61,16 +67,12 @@ export default function SignUpScreen() {
         return;
       }
 
-      Alert.alert(
-        "Conta criada com sucesso!",
-        nextStep,
-        [
-          {
-            text: "Ir para o Login",
-            onPress: () => router.replace("/(auth)/sign-in"),
-          },
-        ],
-      );
+      Alert.alert("Conta criada com sucesso!", nextStep, [
+        {
+          text: "Ir para o Login",
+          onPress: () => router.replace("/(auth)/sign-in"),
+        },
+      ]);
     } catch (err: any) {
       Alert.alert("Erro ao criar conta", translateAuthError(err.code || ""));
     } finally {
@@ -130,7 +132,7 @@ export default function SignUpScreen() {
 
               <Input
                 label="Senha"
-                placeholder="Crie uma senha (mínimo 6 caracteres)"
+                placeholder={`Crie uma senha (mínimo ${MIN_PASSWORD_LENGTH} caracteres)`}
                 value={password}
                 onChangeText={setPassword}
                 isPassword
