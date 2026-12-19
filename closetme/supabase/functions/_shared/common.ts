@@ -5,6 +5,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 export const DAILY_AI_LIMIT = 60;
 /** ~6 MB de base64 ≈ 4,5 MB de imagem; o app envia fotos de ~800 px, bem menores. */
 const MAX_BASE64_LENGTH = 6_000_000;
+/** Corpo maior que isso é recusado antes de ser lido. */
+const MAX_BODY_BYTES = MAX_BASE64_LENGTH + 1_000;
 
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -52,12 +54,12 @@ export async function getAuthenticatedUser(req: Request) {
 }
 
 /**
- * Confere o usuário logado e consome 1 chamada da cota diária.
- * A cota é contada no banco por public.consume_ai_quota().
+ * Consome 1 chamada da cota diária do usuário logado (cliente com o token
+ * dele). A cota é contada no banco por public.consume_ai_quota().
  */
-export async function authorizeAndConsumeQuota(req: Request): Promise<void> {
-  const { supabase } = await getAuthenticatedUser(req);
-
+export async function consumeAiQuota(
+  supabase: Awaited<ReturnType<typeof getAuthenticatedUser>>["supabase"],
+): Promise<void> {
   const { data: allowed, error } = await supabase.rpc("consume_ai_quota", {
     p_limit: DAILY_AI_LIMIT,
   });
@@ -73,7 +75,15 @@ export async function authorizeAndConsumeQuota(req: Request): Promise<void> {
   }
 }
 
+/**
+ * Lê a imagem enviada pelo app. Chame depois de conferir o login, para que
+ * ninguém sem conta faça o servidor ler corpos grandes.
+ */
 export async function readImage(req: Request): Promise<ImagePayload> {
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > MAX_BODY_BYTES) {
+    throw new HttpError(413, "A imagem é grande demais.");
+  }
   let payload: Partial<ImagePayload> | null = null;
   try {
     payload = await req.json();
