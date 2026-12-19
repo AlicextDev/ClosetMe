@@ -19,7 +19,7 @@ O ClosetMe adota uma arquitetura modular que separa claramente rotas, regras de 
 
 * **`src/components/ui/`**: Componentes reutilizáveis (botões estilizados, campos de texto).
 * **`src/theme/`**: Design Tokens centralizados (todas as cores, fontes, tamanhos e raios).
-* **`src/lib/`**: Cliente do Supabase (sessão salva com AsyncStorage).
+* **`src/lib/`**: Cliente do Supabase. No celular, a sessão fica cifrada (AES-256) no AsyncStorage, com a chave no SecureStore (Keychain/Keystore); na web, no localStorage.
 * **`src/types/`**: Tipos do domínio (Garment, Outfit, User) e do banco (`database.ts`).
 * **`src/constants/`**: Categorias, cores, estilos e regras de recomendação.
 
