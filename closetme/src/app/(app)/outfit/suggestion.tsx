@@ -1,3 +1,4 @@
+import { showAlert } from "@/lib/alert";
 import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { SkeletonList } from "@/components/ui/Skeleton";
@@ -20,41 +21,16 @@ import {
   touchTargets,
   typography,
 } from "@/theme";
-import type { Garment, GarmentCategory, GarmentStyle, Occasion } from "@/types";
+import type { Garment, GarmentStyle, Occasion } from "@/types";
+import {
+  CATEGORY_ORDER,
+  getCategoryIcon,
+} from "@/features/wardrobe/utils/garmentDisplay";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import Animated, { FadeInUp, ZoomIn } from "react-native-reanimated";
-import {
-  Alert,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-
-const CATEGORY_ORDER: Record<GarmentCategory, number> = {
-  one_piece: 1,
-  top: 2,
-  bottom: 3,
-  shoes: 4,
-  accessory: 5,
-};
-
-function getCategoryIcon(cat: GarmentCategory): any {
-  switch (cat) {
-    case "top":
-      return "tshirt-crew-outline";
-    case "shoes":
-      return "shoe-sneaker";
-    case "accessory":
-      return "bag-personal-outline";
-    default:
-      return "hanger";
-  }
-}
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 function AnimatedOutfitItem({
   garment,
@@ -156,14 +132,10 @@ export default function OutfitSuggestionScreen() {
 
   async function handleSaveOutfit() {
     if (saved) {
-      if (Platform.OS === "web") {
-        window.alert("Este look já está salvo nos seus favoritos.");
-      } else {
-        Alert.alert(
-          "Look já salvo",
-          "Este look já está na sua lista de favoritos.",
-        );
-      }
+      showAlert(
+        "Look já salvo",
+        "Este look já está na sua lista de favoritos.",
+      );
       return;
     }
 
@@ -185,14 +157,10 @@ export default function OutfitSuggestionScreen() {
       haptics.success();
     } catch (err) {
       console.warn("[ClosetMe] Erro ao salvar look:", err);
-      if (Platform.OS === "web") {
-        window.alert("Não foi possível salvar o look. Tente novamente.");
-      } else {
-        Alert.alert(
-          "Erro ao salvar",
-          "Não foi possível salvar o look. Tente novamente.",
-        );
-      }
+      showAlert(
+        "Erro ao salvar",
+        "Não foi possível salvar o look. Tente novamente.",
+      );
     } finally {
       setSaving(false);
     }
@@ -293,7 +261,7 @@ export default function OutfitSuggestionScreen() {
             icon="human-handsup"
             onPress={() =>
               router.push({
-                pathname: "/tryon" as any,
+                pathname: "/tryon",
                 params: { garmentIds: params.garmentIds ?? "" },
               })
             }

@@ -18,19 +18,7 @@ import {
   typography,
 } from "../../../theme";
 import type { GarmentCategory } from "../../../types";
-
-function getCategoryIcon(cat: GarmentCategory): any {
-  switch (cat) {
-    case "top":
-      return "tshirt-crew-outline";
-    case "shoes":
-      return "shoe-sneaker";
-    case "accessory":
-      return "bag-personal-outline";
-    default:
-      return "hanger";
-  }
-}
+import { getCategoryIcon } from "../utils/garmentDisplay";
 
 interface GarmentCardProps {
   name: string;

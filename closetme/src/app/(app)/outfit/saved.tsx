@@ -1,11 +1,10 @@
+import { confirmAction, showAlert } from '@/lib/alert';
 import { Photo } from '@/components/ui/Photo';
 import { SkeletonGarmentGrid } from '@/components/ui/Skeleton';
 import React, { useCallback, useState } from 'react';
 import Animated, { FadeInDown, LinearTransition, ZoomOut } from 'react-native-reanimated';
 import {
-  Alert,
   FlatList,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -33,28 +32,8 @@ import {
   touchTargets,
   typography,
 } from '@/theme';
-import type { Garment, GarmentCategory, Outfit } from '@/types';
-
-const CATEGORY_ORDER: Record<GarmentCategory, number> = {
-  one_piece: 1,
-  top: 2,
-  bottom: 3,
-  shoes: 4,
-  accessory: 5,
-};
-
-function getCategoryIcon(cat: GarmentCategory): any {
-  switch (cat) {
-    case 'top':
-      return 'tshirt-crew-outline';
-    case 'shoes':
-      return 'shoe-sneaker';
-    case 'accessory':
-      return 'bag-personal-outline';
-    default:
-      return 'hanger';
-  }
-}
+import type { Garment, Outfit } from '@/types';
+import { CATEGORY_ORDER, getCategoryIcon } from '@/features/wardrobe/utils/garmentDisplay';
 
 export default function SavedOutfitsScreen() {
   const { user } = useAuth();
@@ -126,27 +105,24 @@ export default function SavedOutfitsScreen() {
       try {
         await deleteSavedOutfit(user.uid, item.id);
         setOutfits((prev) => prev.filter((o) => o.id !== item.id));
-        if (Platform.OS === 'web') window.alert('Look excluído.');
-        else Alert.alert('Look excluído', 'As peças continuam no seu guarda-roupa.');
+        showAlert('Look excluído', 'As peças continuam no seu guarda-roupa.');
       } catch {
-        if (Platform.OS === 'web') window.alert('Não foi possível excluir o look.');
-        else Alert.alert('Erro', 'Não foi possível excluir o look.');
+        showAlert('Erro', 'Não foi possível excluir o look.');
       }
     };
-    const message = `Excluir o look "${title}"? As peças continuam no seu guarda-roupa.`;
-    if (Platform.OS === 'web') {
-      if (window.confirm(message)) execute();
-      return;
-    }
-    Alert.alert('Excluir look', message, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Excluir', style: 'destructive', onPress: execute },
-    ]);
+    confirmAction({
+      title: 'Excluir look',
+      message: `Excluir o look "${title}"? As peças continuam no seu guarda-roupa.`,
+      confirmText: 'Excluir',
+      destructive: true,
+    }).then((confirmed) => {
+      if (confirmed) execute();
+    });
   }
 
   function handleOpenOutfit(item: Outfit) {
     router.push({
-      pathname: '/outfit/suggestion' as any,
+      pathname: '/outfit/suggestion',
       params: {
         occasion: item.occasion,
         occasionName: item.occasionName ?? '',

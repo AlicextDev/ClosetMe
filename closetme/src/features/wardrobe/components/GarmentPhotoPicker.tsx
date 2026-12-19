@@ -1,0 +1,166 @@
+import { Photo } from "@/components/ui/Photo";
+import {
+  colors,
+  radii,
+  retroShadow,
+  spacing,
+  touchTargets,
+  typography,
+} from "@/theme";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+/** Área da foto no cadastro/edição de peça: escolher, processar e remover. */
+export function GarmentPhotoPicker({
+  photoUri,
+  processing,
+  processingLabel,
+  onTakePhoto,
+  onPickImage,
+  onRemove,
+}: {
+  photoUri: string | null;
+  processing: boolean;
+  processingLabel: string;
+  onTakePhoto: () => void;
+  onPickImage: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <View style={styles.photoBox}>
+      {processing ? (
+        <View style={styles.placeholder} accessibilityLiveRegion="polite">
+          <ActivityIndicator size="large" color={colors.text.primary} />
+          <Text style={styles.processingText}>{processingLabel}</Text>
+        </View>
+      ) : photoUri ? (
+        <View style={styles.previewContainer}>
+          <Photo
+            source={{ uri: photoUri }}
+            style={styles.preview}
+            contentFit="contain"
+          />
+          <Pressable
+            onPress={onRemove}
+            style={styles.removeButton}
+            accessibilityRole="button"
+            accessibilityLabel="Remover foto"
+            hitSlop={8}
+          >
+            <Feather
+              name="trash-2"
+              size={18}
+              color={colors.semantic.error.text}
+            />
+          </Pressable>
+        </View>
+      ) : (
+        <View style={styles.placeholder}>
+          <MaterialCommunityIcons
+            name="camera-outline"
+            size={36}
+            color={colors.text.primary}
+          />
+          <Text style={styles.instructions}>Adicione uma foto da peça</Text>
+          <View style={styles.buttonsRow}>
+            <Pressable
+              onPress={onTakePhoto}
+              style={styles.actionButton}
+              accessibilityRole="button"
+            >
+              <Feather name="camera" size={16} color={colors.text.primary} />
+              <Text style={styles.actionText}>Câmera</Text>
+            </Pressable>
+            <Pressable
+              onPress={onPickImage}
+              style={styles.actionButton}
+              accessibilityRole="button"
+            >
+              <Feather name="image" size={16} color={colors.text.primary} />
+              <Text style={styles.actionText}>Galeria</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  photoBox: {
+    width: "100%",
+    minHeight: 180,
+    borderRadius: radii.card,
+    borderWidth: 2,
+    borderColor: colors.borderRetro,
+    borderStyle: "dashed",
+    backgroundColor: colors.surface,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: spacing.xl,
+    overflow: "hidden",
+  },
+  placeholder: {
+    alignItems: "center",
+    padding: spacing.lg,
+  },
+  processingText: {
+    ...typography.scale.small,
+    color: colors.text.secondary,
+    marginTop: spacing.md,
+    textAlign: "center",
+  },
+  instructions: {
+    ...typography.scale.button,
+    color: colors.text.primary,
+    marginTop: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  buttonsRow: {
+    flexDirection: "row",
+    gap: spacing.md,
+  },
+  actionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    backgroundColor: colors.primary.default,
+    paddingHorizontal: spacing.lg,
+    height: touchTargets.chip,
+    borderRadius: radii.full,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
+    ...retroShadow.soft,
+  },
+  actionText: {
+    ...typography.scale.small,
+    fontFamily: typography.fontFamily.button,
+    color: colors.text.primary,
+  },
+  previewContainer: {
+    width: "100%",
+    height: 220,
+    position: "relative",
+    backgroundColor: colors.surfaceAlt,
+  },
+  preview: {
+    width: "100%",
+    height: "100%",
+  },
+  removeButton: {
+    position: "absolute",
+    top: spacing.md,
+    right: spacing.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
+    padding: spacing.sm,
+    borderRadius: radii.full,
+  },
+});

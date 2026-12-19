@@ -1,3 +1,4 @@
+import { confirmAction, showAlert } from "@/lib/alert";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -17,7 +18,6 @@ import type { CustomOccasion, GarmentStyle } from "@/types";
 import { Feather } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -27,22 +27,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-function confirmAction(title: string, message: string, onConfirm: () => void) {
-  if (Platform.OS === "web") {
-    if (window.confirm(`${title}\n\n${message}`)) onConfirm();
-    return;
-  }
-  Alert.alert(title, message, [
-    { text: "Cancelar", style: "cancel" },
-    { text: "Excluir", style: "destructive", onPress: onConfirm },
-  ]);
-}
-
-function showMessage(title: string, message: string) {
-  if (Platform.OS === "web") window.alert(`${title}\n\n${message}`);
-  else Alert.alert(title, message);
-}
 
 /** Criar, editar e excluir ocasiões personalizadas (RF19 / UC20). */
 export default function OccasionsScreen() {
@@ -60,7 +44,7 @@ export default function OccasionsScreen() {
       .then(setOccasions)
       .catch((err) => {
         console.warn("[ClosetMe] Erro ao carregar ocasiões:", err);
-        showMessage("Erro", "Não foi possível carregar suas ocasiões.");
+        showAlert("Erro", "Não foi possível carregar suas ocasiões.");
       })
       .finally(() => setLoading(false));
   }, [user]);
@@ -80,11 +64,11 @@ export default function OccasionsScreen() {
   async function handleSave() {
     if (!user) return;
     if (!name.trim()) {
-      showMessage("Nome obrigatório", "Dê um nome para a ocasião.");
+      showAlert("Nome obrigatório", "Dê um nome para a ocasião.");
       return;
     }
     if (styles_.length === 0) {
-      showMessage(
+      showAlert(
         "Estilo obrigatório",
         "Escolha pelo menos um estilo que combine com a ocasião.",
       );
@@ -111,7 +95,7 @@ export default function OccasionsScreen() {
       }
       resetForm();
     } catch (err: any) {
-      showMessage("Erro ao salvar", err?.message ?? "Tente novamente.");
+      showAlert("Erro ao salvar", err?.message ?? "Tente novamente.");
     } finally {
       setSaving(false);
     }
@@ -119,19 +103,21 @@ export default function OccasionsScreen() {
 
   function handleDelete(occ: CustomOccasion) {
     if (!user) return;
-    confirmAction(
-      "Excluir ocasião",
-      `Excluir "${occ.name}"? Os looks salvos com ela continuam na sua lista.`,
-      async () => {
-        try {
-          await deleteCustomOccasion(user.uid, occ.id);
-          setOccasions((prev) => prev.filter((o) => o.id !== occ.id));
-          if (editingId === occ.id) resetForm();
-        } catch {
-          showMessage("Erro", "Não foi possível excluir a ocasião.");
-        }
-      },
-    );
+    confirmAction({
+      title: "Excluir ocasião",
+      message: `Excluir "${occ.name}"? Os looks salvos com ela continuam na sua lista.`,
+      confirmText: "Excluir",
+      destructive: true,
+    }).then(async (confirmed) => {
+      if (!confirmed) return;
+      try {
+        await deleteCustomOccasion(user.uid, occ.id);
+        setOccasions((prev) => prev.filter((o) => o.id !== occ.id));
+        if (editingId === occ.id) resetForm();
+      } catch {
+        showAlert("Erro", "Não foi possível excluir a ocasião.");
+      }
+    });
   }
 
   const styleLabels = (list: GarmentStyle[]) =>

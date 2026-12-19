@@ -2,9 +2,7 @@ import { SkeletonGarmentGrid } from "@/components/ui/Skeleton";
 import React, { useEffect, useState } from "react";
 import Animated, {
   FadeIn,
-  FadeInDown,
   FadeOut,
-  FadeOutUp,
   LinearTransition,
   ZoomIn,
 } from "react-native-reanimated";
@@ -22,8 +20,9 @@ import { router } from "expo-router";
 import { Chip } from "@/components/ui/Chip";
 import { HelpButton } from "@/components/ui/HelpButton";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
-import { CATEGORIES, COLORS, SEASONS, STYLES } from "@/constants";
+import { CATEGORIES, COLORS, SEASONS } from "@/constants";
 import { GarmentCard } from "@/features/wardrobe/components/GarmentCard";
+import { WardrobeFilterPanel } from "@/features/wardrobe/components/WardrobeFilterPanel";
 import { useGarments } from "@/features/wardrobe/hooks/useGarments";
 import {
   countActiveFilters,
@@ -169,7 +168,7 @@ export default function WardrobeScreen() {
             <HelpButton topic="wardrobe" />
             <Pressable
               hitSlop={8}
-              onPress={() => router.push("/garment/new" as any)}
+              onPress={() => router.push("/garment/new")}
               style={styles.addButton}
               accessibilityLabel="Cadastrar peça"
             >
@@ -253,66 +252,7 @@ export default function WardrobeScreen() {
         </View>
 
         {showFilters ? (
-          <Animated.View
-            entering={FadeInDown.duration(motion.duration.base)}
-            exiting={FadeOutUp.duration(motion.duration.fast)}
-            style={styles.filterPanel}
-          >
-            <ScrollView
-              contentContainerStyle={styles.filterPanelContent}
-              keyboardShouldPersistTaps="handled"
-            >
-              <Text style={styles.filterLabel}>Cor</Text>
-              <View style={styles.filterChips}>
-                {COLORS.map((c) =>
-                  renderChip(
-                    c.label,
-                    filters.colors.includes(c.id),
-                    () =>
-                      setFilters((f) => ({
-                        ...f,
-                        colors: toggleValue(f.colors, c.id),
-                      })),
-                    c.id,
-                    c.hex,
-                  ),
-                )}
-              </View>
-              <Text style={styles.filterLabel}>Estilo</Text>
-              <View style={styles.filterChips}>
-                {STYLES.map((st) =>
-                  renderChip(
-                    st.label,
-                    filters.styles.includes(st.id),
-                    () =>
-                      setFilters((f) => ({
-                        ...f,
-                        styles: toggleValue(f.styles, st.id),
-                      })),
-                    st.id,
-                  ),
-                )}
-              </View>
-              <Text style={styles.filterLabel}>Estação</Text>
-              <View style={styles.filterChips}>
-                {SEASONS.filter((se) => se.id !== "all_year").map((se) =>
-                  renderChip(
-                    se.label,
-                    filters.seasons.includes(se.id),
-                    () =>
-                      setFilters((f) => ({
-                        ...f,
-                        seasons: toggleValue(f.seasons, se.id),
-                      })),
-                    se.id,
-                  ),
-                )}
-              </View>
-              <Text style={styles.filterHint}>
-                Peças de “Todo ano” aparecem em qualquer estação.
-              </Text>
-            </ScrollView>
-          </Animated.View>
+          <WardrobeFilterPanel filters={filters} setFilters={setFilters} />
         ) : null}
 
         {isFiltering && garments.length > 0 ? (
@@ -359,7 +299,7 @@ export default function WardrobeScreen() {
                 }
                 index={index}
                 cascade={cascade}
-                onPress={() => router.push(`/garment/${item.id}` as any)}
+                onPress={() => router.push(`/garment/${item.id}`)}
                 onPhotoError={() =>
                   setFailedImages((prev) => ({ ...prev, [item.id]: true }))
                 }
@@ -468,34 +408,6 @@ const styles = StyleSheet.create({
   },
   chipsWrapper: {
     marginBottom: spacing.md,
-  },
-  filterPanel: {
-    maxHeight: 260,
-    overflow: "hidden",
-    marginHorizontal: spacing.screenPadding,
-    marginBottom: spacing.md,
-    borderRadius: radii.card,
-    borderWidth: 1.5,
-    borderColor: colors.borderRetro,
-    backgroundColor: colors.surface,
-  },
-  filterPanelContent: {
-    padding: spacing.md,
-  },
-  filterLabel: {
-    ...typography.scale.button,
-    color: colors.text.primary,
-    marginBottom: spacing.xs,
-  },
-  filterChips: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  filterHint: {
-    ...typography.scale.caption,
-    color: colors.text.secondary,
   },
   resultRow: {
     flexDirection: "row",
