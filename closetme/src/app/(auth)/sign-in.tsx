@@ -104,6 +104,20 @@ export default function SignInScreen() {
                 isPassword
               />
 
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: "/(auth)/forgot-password",
+                    params: { email: email.trim() },
+                  })
+                }
+                style={styles.forgotLink}
+                accessibilityRole="link"
+                hitSlop={8}
+              >
+                <Text style={styles.footerLink}>Esqueci minha senha</Text>
+              </Pressable>
+
               <Button
                 title="Entrar"
                 onPress={handleSignIn}
@@ -198,6 +212,11 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     marginTop: spacing.sm,
+  },
+  forgotLink: {
+    alignSelf: "flex-end",
+    marginTop: -spacing.xs,
+    marginBottom: spacing.md,
   },
   footerLinkContainer: {
     flexDirection: "row",

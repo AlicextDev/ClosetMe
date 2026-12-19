@@ -154,7 +154,8 @@ export const HELP_TOPICS: HelpTopic[] = [
     icon: "log-in",
     summary: "Criar conta, entrar, sair e excluir a conta.",
     steps: [
-      "Para criar conta, toque em Criar conta e informe nome, e-mail e uma senha de 6 caracteres ou mais.",
+      "Para criar conta, toque em Criar conta e informe nome, e-mail e uma senha de 8 caracteres ou mais.",
+      "Esqueceu a senha? Na tela de entrada, toque em Esqueci minha senha e siga o código enviado por e-mail.",
       "Se o app pedir, confirme o cadastro pelo link enviado ao seu e-mail.",
       "Para sair, vá em Perfil > Sair da conta.",
       "Para excluir a conta, vá em Perfil > Excluir conta e confirme com sua senha.",
