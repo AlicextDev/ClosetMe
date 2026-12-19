@@ -1,6 +1,8 @@
 import React, { createContext, useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 import type { AuthUser } from "../../../types";
+import { invalidateGarmentList } from "../../wardrobe/services/garmentService";
+import { clearPhotoUrls } from "../../wardrobe/services/imageService";
 import {
   signOut as authSignOut,
   formatAuthUser,
@@ -34,6 +36,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const { data: listener } = supabase.auth.onAuthStateChange(
       (_event, session) => {
+        // Sem sessão (saiu ou excluiu a conta): nada da conta fica em cache.
+        if (!session) {
+          invalidateGarmentList();
+          clearPhotoUrls();
+        }
         setUser(session ? formatAuthUser(session.user) : null);
         setIsLoading(false);
       },

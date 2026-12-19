@@ -45,6 +45,7 @@ export default function WardrobeScreen() {
     garments,
     filteredGarments,
     loading,
+    refreshing,
     error,
     search,
     setSearch,
@@ -346,7 +347,7 @@ export default function WardrobeScreen() {
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             onRefresh={refreshGarments}
-            refreshing={loading}
+            refreshing={refreshing}
             renderItem={({ item, index }) => (
               <GarmentCard
                 name={item.name}
