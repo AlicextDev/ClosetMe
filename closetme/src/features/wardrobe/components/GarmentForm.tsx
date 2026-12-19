@@ -1,4 +1,5 @@
-import { Photo } from "@/components/ui/Photo";
+import { showAlert } from "@/lib/alert";
+import { Chip } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import {
@@ -8,6 +9,7 @@ import {
   SIZE_SUGGESTIONS,
   STYLES,
 } from "@/constants";
+import { GarmentPhotoPicker } from "@/features/wardrobe/components/GarmentPhotoPicker";
 import { identifyGarmentFromImage } from "@/features/wardrobe/services/garmentAiService";
 import {
   pickImageFromGallery,
@@ -30,12 +32,10 @@ import type {
   GarmentSeason,
   GarmentStyle,
 } from "@/types";
-import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-  ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -120,7 +120,7 @@ export function GarmentForm({
       }
     } catch (err) {
       console.warn("[ClosetMe] Falha ao processar a foto:", err);
-      Alert.alert(
+      showAlert(
         "Foto não processada",
         "Não foi possível usar esta imagem. Tente outra foto.",
       );
@@ -153,23 +153,23 @@ export function GarmentForm({
 
   async function handleSave() {
     if (!name.trim()) {
-      Alert.alert("Nome obrigatório", "Dê um nome para a sua peça.");
+      showAlert("Nome obrigatório", "Dê um nome para a sua peça.");
       return;
     }
     if (!category) {
-      Alert.alert("Categoria obrigatória", "Selecione a categoria da peça.");
+      showAlert("Categoria obrigatória", "Selecione a categoria da peça.");
       return;
     }
     if (!color) {
-      Alert.alert("Cor obrigatória", "Selecione a cor da peça.");
+      showAlert("Cor obrigatória", "Selecione a cor da peça.");
       return;
     }
     if (selectedStyles.length === 0) {
-      Alert.alert("Estilo obrigatório", "Selecione pelo menos um estilo.");
+      showAlert("Estilo obrigatório", "Selecione pelo menos um estilo.");
       return;
     }
     if (!season) {
-      Alert.alert("Estação obrigatória", "Selecione a estação recomendada.");
+      showAlert("Estação obrigatória", "Selecione a estação recomendada.");
       return;
     }
 
@@ -188,7 +188,7 @@ export function GarmentForm({
       );
     } catch (err: any) {
       console.warn("[ClosetMe] Erro ao salvar peça:", err);
-      Alert.alert(
+      showAlert(
         "Erro ao salvar",
         err?.message || "Não foi possível salvar a peça. Tente novamente.",
       );
@@ -213,6 +213,8 @@ export function GarmentForm({
               hitSlop={12}
               onPress={() => router.back()}
               style={styles.closeButton}
+              accessibilityRole="button"
+              accessibilityLabel="Fechar sem salvar"
             >
               <Feather name="x" size={22} color={colors.text.primary} />
             </Pressable>
@@ -220,71 +222,18 @@ export function GarmentForm({
             <View style={{ width: 42 }} />
           </View>
 
-          <View style={styles.photoBox}>
-            {processingPhoto ? (
-              <View style={styles.photoPlaceholder}>
-                <ActivityIndicator size="large" color={colors.text.primary} />
-                <Text style={styles.processingText}>
-                  {autoFillFromPhoto
-                    ? "Preparando foto e identificando peça..."
-                    : "Preparando foto..."}
-                </Text>
-              </View>
-            ) : photoUri ? (
-              <View style={styles.previewContainer}>
-                <Photo
-                  source={{ uri: photoUri }}
-                  style={styles.photoPreview}
-                  contentFit="contain"
-                />
-                <Pressable
-                  onPress={handleRemovePhoto}
-                  style={styles.removePhotoButton}
-                >
-                  <Feather
-                    name="trash-2"
-                    size={18}
-                    color={colors.semantic.error.text}
-                  />
-                </Pressable>
-              </View>
-            ) : (
-              <View style={styles.photoPlaceholder}>
-                <MaterialCommunityIcons
-                  name="camera-outline"
-                  size={36}
-                  color={colors.text.primary}
-                />
-                <Text style={styles.photoInstructions}>
-                  Adicione uma foto da peça
-                </Text>
-                <View style={styles.photoButtonsRow}>
-                  <Pressable
-                    onPress={handleTakePhoto}
-                    style={styles.photoActionBtn}
-                  >
-                    <Feather
-                      name="camera"
-                      size={16}
-                      color={colors.text.primary}
-                    />
-                    <Text style={styles.photoActionText}>Câmera</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={handlePickImage}
-                    style={styles.photoActionBtn}
-                  >
-                    <Feather
-                      name="image"
-                      size={16}
-                      color={colors.text.primary}
-                    />
-                    <Text style={styles.photoActionText}>Galeria</Text>
-                  </Pressable>
-                </View>
-              </View>
-            )}
-          </View>
+          <GarmentPhotoPicker
+            photoUri={photoUri}
+            processing={processingPhoto}
+            processingLabel={
+              autoFillFromPhoto
+                ? "Preparando foto e identificando peça..."
+                : "Preparando foto..."
+            }
+            onTakePhoto={handleTakePhoto}
+            onPickImage={handlePickImage}
+            onRemove={handleRemovePhoto}
+          />
 
           <Input
             label="Nome da peça"
@@ -296,25 +245,14 @@ export function GarmentForm({
 
           <Text style={styles.sectionLabel}>Categoria</Text>
           <View style={styles.chipsRow}>
-            {CATEGORIES.map((cat) => {
-              const isSelected = category === cat.id;
-              return (
-                <Pressable
-                  key={cat.id}
-                  onPress={() => setCategory(cat.id)}
-                  style={[styles.chip, isSelected && styles.chipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      isSelected && styles.chipTextActive,
-                    ]}
-                  >
-                    {cat.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {CATEGORIES.map((item) => (
+              <Chip
+                key={item.id}
+                label={item.label}
+                selected={category === item.id}
+                onPress={() => setCategory(item.id)}
+              />
+            ))}
           </View>
 
           <Input
@@ -326,98 +264,52 @@ export function GarmentForm({
             autoCapitalize="characters"
           />
           <View style={styles.sizeChipsRow}>
-            {SIZE_SUGGESTIONS.map((s) => {
-              const isSelected = size.trim() === s;
-              return (
-                <Pressable
-                  key={s}
-                  onPress={() => setSize(isSelected ? "" : s)}
-                  style={[styles.chip, isSelected && styles.chipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      isSelected && styles.chipTextActive,
-                    ]}
-                  >
-                    {s}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {SIZE_SUGGESTIONS.map((s) => (
+              <Chip
+                key={s}
+                label={s}
+                selected={size.trim() === s}
+                onPress={() => setSize(size.trim() === s ? "" : s)}
+              />
+            ))}
           </View>
 
           <Text style={styles.sectionLabel}>Cor</Text>
           <View style={styles.chipsRow}>
-            {COLORS.map((c) => {
-              const isSelected = color === c.id;
-              return (
-                <Pressable
-                  key={c.id}
-                  onPress={() => setColor(c.id)}
-                  style={[styles.colorChip, isSelected && styles.chipActive]}
-                >
-                  <View
-                    style={[styles.colorCircle, { backgroundColor: c.hex }]}
-                  />
-                  <Text
-                    style={[
-                      styles.chipText,
-                      isSelected && styles.chipTextActive,
-                    ]}
-                  >
-                    {c.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {COLORS.map((item) => (
+              <Chip
+                key={item.id}
+                label={item.label}
+                selected={color === item.id}
+                onPress={() => setColor(item.id)}
+                dotColor={item.hex}
+              />
+            ))}
           </View>
 
           <Text style={styles.sectionLabel}>Estilo</Text>
           <Text style={styles.sectionHelp}>Pode escolher mais de um.</Text>
           <View style={styles.chipsRow}>
-            {STYLES.map((st) => {
-              const isSelected = selectedStyles.includes(st.id);
-              return (
-                <Pressable
-                  key={st.id}
-                  onPress={() => toggleStyle(st.id)}
-                  style={[styles.chip, isSelected && styles.chipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      isSelected && styles.chipTextActive,
-                    ]}
-                  >
-                    {st.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {STYLES.map((item) => (
+              <Chip
+                key={item.id}
+                label={item.label}
+                selected={selectedStyles.includes(item.id)}
+                onPress={() => toggleStyle(item.id)}
+              />
+            ))}
           </View>
 
           <Text style={styles.sectionLabel}>Estação</Text>
           <View style={styles.chipsRow}>
-            {SEASONS.map((se) => {
-              const isSelected = season === se.id;
-              return (
-                <Pressable
-                  key={se.id}
-                  onPress={() => setSeason(se.id)}
-                  style={[styles.chip, isSelected && styles.chipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      isSelected && styles.chipTextActive,
-                    ]}
-                  >
-                    {se.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {SEASONS.map((item) => (
+              <Chip
+                key={item.id}
+                label={item.label}
+                selected={season === item.id}
+                onPress={() => setSeason(item.id)}
+              />
+            ))}
           </View>
 
           <Button
@@ -470,76 +362,6 @@ const styles = StyleSheet.create({
     ...typography.scale.title2,
     color: colors.text.primary,
   },
-  photoBox: {
-    width: "100%",
-    minHeight: 180,
-    borderRadius: radii.card,
-    borderWidth: 2,
-    borderColor: colors.borderRetro,
-    borderStyle: "dashed",
-    backgroundColor: colors.surface,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: spacing.xl,
-    overflow: "hidden",
-  },
-  photoPlaceholder: {
-    alignItems: "center",
-    padding: spacing.lg,
-  },
-  processingText: {
-    ...typography.scale.small,
-    color: colors.text.secondary,
-    marginTop: spacing.md,
-    textAlign: "center",
-  },
-  photoInstructions: {
-    ...typography.scale.button,
-    color: colors.text.primary,
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  photoButtonsRow: {
-    flexDirection: "row",
-    gap: spacing.md,
-  },
-  photoActionBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-    backgroundColor: colors.primary.default,
-    paddingHorizontal: spacing.lg,
-    height: touchTargets.chip,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-    borderColor: colors.borderRetro,
-    ...retroShadow.soft,
-  },
-  photoActionText: {
-    ...typography.scale.small,
-    fontFamily: typography.fontFamily.button,
-    color: colors.text.primary,
-  },
-  previewContainer: {
-    width: "100%",
-    height: 220,
-    position: "relative",
-    backgroundColor: colors.surfaceAlt,
-  },
-  photoPreview: {
-    width: "100%",
-    height: "100%",
-  },
-  removePhotoButton: {
-    position: "absolute",
-    top: spacing.md,
-    right: spacing.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.borderRetro,
-    padding: spacing.sm,
-    borderRadius: radii.full,
-  },
   sectionLabel: {
     ...typography.scale.button,
     color: colors.text.primary,
@@ -556,46 +378,6 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing.sm,
     marginBottom: spacing.lg,
-  },
-  chip: {
-    height: touchTargets.chip,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-    borderColor: colors.borderRetro,
-    backgroundColor: colors.surface,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  colorChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    height: touchTargets.chip,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-    borderColor: colors.borderRetro,
-    backgroundColor: colors.surface,
-  },
-  colorCircle: {
-    width: 14,
-    height: 14,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.borderRetro,
-  },
-  chipActive: {
-    backgroundColor: colors.primary.default,
-    ...retroShadow.soft,
-  },
-  chipText: {
-    ...typography.scale.small,
-    fontFamily: typography.fontFamily.button,
-    color: colors.text.secondary,
-  },
-  chipTextActive: {
-    color: colors.text.primary,
   },
   saveButton: {
     marginTop: spacing.xl,

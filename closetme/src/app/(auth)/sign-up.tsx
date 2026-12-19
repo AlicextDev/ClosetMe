@@ -1,7 +1,11 @@
+import { showAlert } from "@/lib/alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { translateAuthError } from "@/features/auth/services/authService";
+import {
+  MIN_PASSWORD_LENGTH,
+  translateAuthError,
+} from "@/features/auth/services/authService";
 import {
   colors,
   radii,
@@ -14,7 +18,6 @@ import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -34,15 +37,15 @@ export default function SignUpScreen() {
 
   async function handleSignUp() {
     if (!name.trim() || !email.trim() || !password) {
-      Alert.alert(
-        "Campos obrigatórios",
-        "Por favor, preencha todos os campos.",
-      );
+      showAlert("Campos obrigatórios", "Por favor, preencha todos os campos.");
       return;
     }
 
-    if (password.length < 6) {
-      Alert.alert("Senha curta", "A senha precisa ter no mínimo 6 caracteres.");
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      showAlert(
+        "Senha curta",
+        `A senha precisa ter no mínimo ${MIN_PASSWORD_LENGTH} caracteres.`,
+      );
       return;
     }
 
@@ -55,24 +58,11 @@ export default function SignUpScreen() {
         ? "Enviamos um link de confirmação para o seu e-mail. Confirme e depois faça login."
         : "Agora faça login com seu e-mail e senha para começar.";
 
-      if (Platform.OS === "web") {
-        window.alert(`Conta criada com sucesso! ${nextStep}`);
-        router.replace("/(auth)/sign-in");
-        return;
-      }
-
-      Alert.alert(
-        "Conta criada com sucesso!",
-        nextStep,
-        [
-          {
-            text: "Ir para o Login",
-            onPress: () => router.replace("/(auth)/sign-in"),
-          },
-        ],
+      showAlert("Conta criada com sucesso!", nextStep, () =>
+        router.replace("/(auth)/sign-in"),
       );
     } catch (err: any) {
-      Alert.alert("Erro ao criar conta", translateAuthError(err.code || ""));
+      showAlert("Erro ao criar conta", translateAuthError(err.code || ""));
     } finally {
       setLoading(false);
     }
@@ -130,7 +120,7 @@ export default function SignUpScreen() {
 
               <Input
                 label="Senha"
-                placeholder="Crie uma senha (mínimo 6 caracteres)"
+                placeholder={`Crie uma senha (mínimo ${MIN_PASSWORD_LENGTH} caracteres)`}
                 value={password}
                 onChangeText={setPassword}
                 isPassword

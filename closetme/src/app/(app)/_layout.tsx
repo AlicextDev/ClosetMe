@@ -5,7 +5,7 @@ import {
 } from "@/features/notifications/weeklyNotification";
 import { getPreferences } from "@/features/profile/services/preferencesService";
 import * as Notifications from "expo-notifications";
-import { Redirect, router, Stack } from "expo-router";
+import { Redirect, router, Stack, type Href } from "expo-router";
 import { useEffect } from "react";
 import { Platform } from "react-native";
 import { colors } from "../../theme";
@@ -29,10 +29,11 @@ function useWeeklyNotification() {
     if (Platform.OS === "web") return;
     const open = (response: Notifications.NotificationResponse | null) => {
       const url = response?.notification.request.content.data?.url;
-      if (typeof url !== "string") return;
+      // Só abre caminhos internos do app vindos da notificação.
+      if (typeof url !== "string" || !url.startsWith("/")) return;
       // Evita abrir a mesma notificação de novo num próximo login.
       Notifications.clearLastNotificationResponseAsync().catch(() => {});
-      router.push(url as any);
+      router.push(url as Href);
     };
     // App aberto pela notificação (estava fechado).
     Notifications.getLastNotificationResponseAsync()

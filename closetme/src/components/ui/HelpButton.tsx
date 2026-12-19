@@ -10,7 +10,7 @@ export function HelpButton({ topic }: { topic: HelpTopicId }) {
     <Pressable
       hitSlop={8}
       onPress={() =>
-        router.push({ pathname: "/help" as any, params: { topic } })
+        router.push({ pathname: "/help", params: { topic } })
       }
       style={styles.button}
       accessibilityRole="button"

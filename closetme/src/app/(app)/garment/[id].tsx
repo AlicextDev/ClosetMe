@@ -1,3 +1,4 @@
+import { confirmAction, showAlert } from "@/lib/alert";
 import { Photo } from "@/components/ui/Photo";
 import { SkeletonDetail } from "@/components/ui/Skeleton";
 import { TartanCard } from "@/components/ui/TartanCard";
@@ -16,33 +17,19 @@ import {
   touchTargets,
   typography,
 } from "@/theme";
-import type { Garment, GarmentCategory } from "@/types";
+import type { Garment } from "@/types";
+import { getCategoryIcon } from "@/features/wardrobe/utils/garmentDisplay";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-
-function getCategoryIcon(cat: GarmentCategory): any {
-  switch (cat) {
-    case "top":
-      return "tshirt-crew-outline";
-    case "shoes":
-      return "shoe-sneaker";
-    case "accessory":
-      return "bag-personal-outline";
-    default:
-      return "hanger";
-  }
-}
 
 export default function GarmentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -94,37 +81,18 @@ export default function GarmentDetailScreen() {
         // Segue com a pergunta básica
       }
 
-      if (Platform.OS === "web") {
-        const confirmed = window.confirm(message);
-        if (confirmed) {
-          await deleteGarmentWithCascade(user.uid, id);
-          router.back();
-        }
-        return;
-      }
+      const confirmed = await confirmAction({
+        title: "Excluir peça",
+        message,
+        confirmText: "Excluir",
+        destructive: true,
+      });
+      if (!confirmed) return;
 
-      Alert.alert("Excluir peça", message, [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Excluir",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await deleteGarmentWithCascade(user.uid, id);
-              router.back();
-            } catch {
-              Alert.alert("Erro", "Não foi possível excluir a peça.");
-            }
-          },
-        },
-      ]);
+      await deleteGarmentWithCascade(user.uid, id);
+      router.back();
     } catch {
-      if (Platform.OS === "web") {
-        if (window.confirm("Deseja excluir esta peça?")) {
-          await deleteGarmentWithCascade(user.uid, id);
-          router.back();
-        }
-      }
+      showAlert("Erro", "Não foi possível excluir a peça.");
     } finally {
       setDeleting(false);
     }
@@ -176,7 +144,7 @@ export default function GarmentDetailScreen() {
           <View style={styles.headerActions}>
             <Pressable
               hitSlop={12}
-              onPress={() => router.push(`/garment/edit/${garment.id}` as any)}
+              onPress={() => router.push(`/garment/edit/${garment.id}`)}
               disabled={deleting}
               style={styles.circleBtn}
               accessibilityLabel="Editar peça"

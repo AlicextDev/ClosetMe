@@ -160,7 +160,7 @@ export default function LooksScreen() {
     setMissingMessage(null);
     const garmentIds = (result.garments || []).map((g) => g.id).join(",");
     router.push({
-      pathname: "/outfit/suggestion" as any,
+      pathname: "/outfit/suggestion",
       params: {
         occasion: custom ? "custom" : occasion,
         occasionName: custom?.name ?? "",
@@ -180,7 +180,7 @@ export default function LooksScreen() {
             <HelpButton topic="looks" />
             <Pressable
               hitSlop={8}
-              onPress={() => router.push("/outfit/saved" as any)}
+              onPress={() => router.push("/outfit/saved")}
               style={styles.heartButton}
               accessibilityLabel="Looks salvos"
             >
@@ -194,7 +194,7 @@ export default function LooksScreen() {
           showsVerticalScrollIndicator={false}
         >
           <Pressable
-            onPress={() => router.push("/outfit/weekly" as any)}
+            onPress={() => router.push("/outfit/weekly")}
             style={styles.weeklyCard}
             accessibilityRole="button"
           >
@@ -213,7 +213,7 @@ export default function LooksScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => router.push("/tryon" as any)}
+            onPress={() => router.push("/tryon")}
             style={[styles.weeklyCard, styles.tryOnCard]}
             accessibilityRole="button"
           >
@@ -251,7 +251,7 @@ export default function LooksScreen() {
             ))}
             <Chip
               label="+ Nova ocasião"
-              onPress={() => router.push("/settings/occasions" as any)}
+              onPress={() => router.push("/settings/occasions")}
             />
           </View>
 

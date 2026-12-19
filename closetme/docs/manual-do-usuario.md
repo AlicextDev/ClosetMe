@@ -28,7 +28,7 @@ dentro do app: toque no **?** no topo de uma tela ou vá em **Perfil > Ajuda**.
 ### Criar conta
 
 1. Abra o app e toque em **Criar conta**.
-2. Preencha seu **nome**, seu **e-mail** e uma **senha** com pelo menos 6 caracteres.
+2. Preencha seu **nome**, seu **e-mail** e uma **senha** com pelo menos 8 caracteres.
 3. Toque em **Criar conta**.
 4. Se o app pedir, abra o e-mail que você recebeu e toque no link de confirmação.
 
@@ -38,6 +38,16 @@ dentro do app: toque no **?** no topo de uma tela ou vá em **Perfil > Ajuda**.
 2. Toque em **Entrar**.
 
 Você continua conectado mesmo fechando o app, até tocar em **Sair da conta**.
+
+### Esqueci minha senha
+
+1. Na tela de entrada, toque em **Esqueci minha senha**.
+2. Informe seu e-mail e toque em **Enviar código**.
+3. Abra o e-mail do ClosetMe e copie o código de 6 dígitos.
+4. Digite o código e a nova senha (pelo menos 8 caracteres) e toque em **Trocar senha**.
+
+O código vale por pouco tempo e só uma vez. Se não chegar, confira a caixa de spam ou toque em
+**Reenviar código** depois de um minuto.
 
 ### Como o app é organizado
 
