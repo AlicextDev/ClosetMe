@@ -1,3 +1,4 @@
+import { SignedUrlCache } from "@/lib/photoCache";
 import { GARMENT_PHOTOS_BUCKET, supabase } from "@/lib/supabase";
 import { decode } from "base64-arraybuffer";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -15,6 +16,12 @@ export interface ProcessedImage {
 
 /** Validade das URLs assinadas das fotos (o bucket é privado). */
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
+
+/** URLs já geradas são reaproveitadas até faltarem 10 minutos para vencer. */
+const signedUrls = new SignedUrlCache(
+  SIGNED_URL_TTL_SECONDS * 1000,
+  10 * 60 * 1000,
+);
 
 async function removeBackground(image: ImagePayload): Promise<string | null> {
   const { data, error } = await supabase.functions.invoke<{
@@ -82,7 +89,10 @@ export async function uploadGarmentPhoto(
   image: ProcessedImage,
 ): Promise<string> {
   const ext = image.payload.mimeType === "image/png" ? "png" : "jpg";
-  const photoPath = `${userId}/${garmentId}.${ext}`;
+  // Cada foto nova ganha um caminho novo: o cache de imagens usa o caminho
+  // como chave, então trocar a foto nunca mostra a versão antiga.
+  const version = Date.now().toString(36);
+  const photoPath = `${userId}/${garmentId}-${version}.${ext}`;
 
   // No React Native, o upload confiável é por ArrayBuffer (não por Blob).
   const { error } = await supabase.storage
@@ -96,29 +106,40 @@ export async function uploadGarmentPhoto(
   return photoPath;
 }
 
-/** Gera URLs temporárias para exibir as fotos (o bucket é privado). */
+/**
+ * URLs temporárias para exibir as fotos (o bucket é privado). Só pede ao
+ * Storage as que ainda não estão em cache.
+ */
 export async function getPhotoUrls(
   paths: string[],
 ): Promise<Record<string, string>> {
-  if (paths.length === 0) return {};
+  const { urls, missing } = signedUrls.lookup(paths);
+  if (missing.length === 0) return urls;
 
   const { data, error } = await supabase.storage
     .from(GARMENT_PHOTOS_BUCKET)
-    .createSignedUrls(paths, SIGNED_URL_TTL_SECONDS);
+    .createSignedUrls(missing, SIGNED_URL_TTL_SECONDS);
   if (error) {
     console.warn("[ClosetMe] Não foi possível carregar as fotos:", error);
-    return {};
+    return urls;
   }
 
-  const urls: Record<string, string> = {};
+  const fresh: Record<string, string> = {};
   for (const item of data) {
-    if (item.path && item.signedUrl) urls[item.path] = item.signedUrl;
+    if (item.path && item.signedUrl) fresh[item.path] = item.signedUrl;
   }
-  return urls;
+  signedUrls.store(fresh);
+  return { ...urls, ...fresh };
+}
+
+/** Esquece as URLs geradas (ao sair da conta). */
+export function clearPhotoUrls(): void {
+  signedUrls.clear();
 }
 
 /** Remove a foto do Storage. */
 export async function deleteGarmentPhoto(photoPath: string): Promise<void> {
+  signedUrls.forget(photoPath);
   const { error } = await supabase.storage
     .from(GARMENT_PHOTOS_BUCKET)
     .remove([photoPath]);
