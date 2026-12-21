@@ -17,6 +17,27 @@ import {
 
 type GarmentRow = Database["public"]["Tables"]["garments"]["Row"];
 
+/**
+ * Lista de peças compartilhada entre as telas (guarda-roupa, looks, semana,
+ * salvos, provador): cada uma pedia a lista ao banco ao abrir. Vale por 30 s
+ * e é descartada quando uma peça é criada, editada ou excluída.
+ */
+const LIST_TTL_MS = 30_000;
+let listCache: { userId: string; at: number; data: Garment[] } | null = null;
+let listInFlight: { userId: string; promise: Promise<Garment[]> } | null = null;
+
+function cachedList(userId: string): Garment[] | null {
+  if (listCache?.userId !== userId) return null;
+  if (Date.now() - listCache.at > LIST_TTL_MS) return null;
+  return listCache.data;
+}
+
+/** Descarta a lista em cache (após mudanças ou ao sair da conta). */
+export function invalidateGarmentList(): void {
+  listCache = null;
+  listInFlight = null;
+}
+
 /** Converte a linha do banco (snake_case) para o tipo usado no app. */
 function toGarment(
   row: GarmentRow,
@@ -74,18 +95,64 @@ export async function createGarment(
     if (photoPath) await deleteGarmentPhoto(photoPath).catch(() => {});
     throw error;
   }
+  invalidateGarmentList();
 
   const [garment] = await withPhotoUrls([row]);
   return garment;
 }
 
-/** Lista todas as peças do usuário; busca e filtros são aplicados no app. */
-export async function listGarments(userId: string): Promise<Garment[]> {
+/**
+ * Lista todas as peças do usuário; busca e filtros são aplicados no app.
+ * Usa a lista em cache, salvo com `force` (puxar para atualizar). Pedidos
+ * simultâneos de telas diferentes viram uma única consulta.
+ */
+export async function listGarments(
+  userId: string,
+  { force = false }: { force?: boolean } = {},
+): Promise<Garment[]> {
+  if (!force) {
+    const cached = cachedList(userId);
+    if (cached) return cached;
+    if (listInFlight?.userId === userId) return listInFlight.promise;
+  }
+
+  const promise = (async () => {
+    const { data, error } = await supabase
+      .from("garments")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    return withPhotoUrls(data);
+  })();
+
+  listInFlight = { userId, promise };
+  try {
+    const data = await promise;
+    if (listInFlight?.promise === promise) {
+      listCache = { userId, at: Date.now(), data };
+    }
+    return data;
+  } finally {
+    if (listInFlight?.promise === promise) listInFlight = null;
+  }
+}
+
+/** Busca várias peças de uma vez (na ordem do banco), numa só consulta. */
+export async function getGarmentsByIds(
+  userId: string,
+  ids: string[],
+): Promise<Garment[]> {
+  if (ids.length === 0) return [];
+  const cached = cachedList(userId);
+  if (cached) return cached.filter((g) => ids.includes(g.id));
+
   const { data, error } = await supabase
     .from("garments")
     .select("*")
     .eq("user_id", userId)
-    .order("created_at", { ascending: false });
+    .in("id", ids);
 
   if (error) throw error;
   return withPhotoUrls(data);
@@ -130,8 +197,9 @@ export async function updateGarment(
     }
     throw error;
   }
+  invalidateGarmentList();
 
-  // A foto antiga sai do Storage se foi removida ou trocada por outro formato.
+  // A foto antiga sai do Storage se foi removida ou trocada.
   if (oldPath && oldPath !== newPath) {
     await deleteGarmentPhoto(oldPath).catch((err) =>
       console.warn("[ClosetMe] Foto antiga não foi removida:", err),
@@ -146,6 +214,9 @@ export async function getGarmentById(
   userId: string,
   garmentId: string,
 ): Promise<Garment | null> {
+  const cached = cachedList(userId)?.find((g) => g.id === garmentId);
+  if (cached) return cached;
+
   const { data, error } = await supabase
     .from("garments")
     .select("*")
@@ -194,6 +265,7 @@ export async function deleteGarmentWithCascade(
     p_garment_id: garmentId,
   });
   if (error) throw error;
+  invalidateGarmentList();
 
   if (photoPath) {
     await deleteGarmentPhoto(photoPath).catch((err) =>

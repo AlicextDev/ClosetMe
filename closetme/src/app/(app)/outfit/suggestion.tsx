@@ -10,7 +10,7 @@ import {
   getOutfitOccasionLabel,
   saveOutfit,
 } from "@/features/outfits/services/outfitService";
-import { getGarmentById } from "@/features/wardrobe/services/garmentService";
+import { getGarmentsByIds } from "@/features/wardrobe/services/garmentService";
 import {
   colors,
   motion,
@@ -134,11 +134,8 @@ export default function OutfitSuggestionScreen() {
       const ids = params.garmentIds.split(",");
 
       try {
-        const list: Garment[] = [];
-        for (const id of ids) {
-          const item = await getGarmentById(user.uid, id);
-          if (item) list.push(item);
-        }
+        // Uma só consulta para todas as peças do look.
+        const list = await getGarmentsByIds(user.uid, ids);
 
         list.sort(
           (a, b) => CATEGORY_ORDER[a.category] - CATEGORY_ORDER[b.category],
