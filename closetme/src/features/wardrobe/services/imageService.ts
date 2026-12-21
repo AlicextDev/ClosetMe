@@ -36,18 +36,23 @@ async function removeBackground(image: ImagePayload): Promise<string | null> {
   return `data:${data.result.mimeType};base64,${data.result.data}`;
 }
 
+/** Largura da foto enviada ao servidor (remoção de fundo e luz). */
+const UPLOAD_WIDTH = 1200;
+/** Largura final da peça já sem fundo: nítida mesmo em tela cheia. */
+const GARMENT_WIDTH = 900;
+
 /**
- * Redimensiona a foto e tenta remover o fundo (Edge Function).
- * Se a remoção falhar, usa a foto redimensionada.
+ * Redimensiona a foto e manda à Edge Function, que tira o fundo e melhora
+ * luz e nitidez. Se ela falhar, usa a foto redimensionada.
  */
 export async function processGarmentImage(
   rawUri: string,
 ): Promise<ProcessedImage> {
   const resized = await ImageManipulator.manipulateAsync(
     rawUri,
-    [{ resize: { width: 800 } }],
+    [{ resize: { width: UPLOAD_WIDTH } }],
     {
-      compress: 0.7,
+      compress: 0.85,
       format: ImageManipulator.SaveFormat.JPEG,
       base64: true,
     },
@@ -66,7 +71,7 @@ export async function processGarmentImage(
   if (cutoutDataUri) {
     const cutout = await ImageManipulator.manipulateAsync(
       cutoutDataUri,
-      [{ resize: { width: 600 } }],
+      [{ resize: { width: GARMENT_WIDTH } }],
       { format: ImageManipulator.SaveFormat.PNG, base64: true },
     );
     if (cutout.base64) {
@@ -78,6 +83,34 @@ export async function processGarmentImage(
   }
 
   return { uri: resized.uri, payload: jpegPayload };
+}
+
+/**
+ * Gira a foto (sentido horário) para a peça ficar em pé. Mantém o formato:
+ * PNG continua com o fundo transparente.
+ */
+export async function rotateProcessedImage(
+  image: ProcessedImage,
+  degrees: number,
+): Promise<ProcessedImage> {
+  if (!degrees) return image;
+  const isPng = image.payload.mimeType === "image/png";
+  const rotated = await ImageManipulator.manipulateAsync(
+    image.uri,
+    [{ rotate: degrees }],
+    {
+      format: isPng
+        ? ImageManipulator.SaveFormat.PNG
+        : ImageManipulator.SaveFormat.JPEG,
+      compress: isPng ? 1 : 0.85,
+      base64: true,
+    },
+  );
+  if (!rotated.base64) return image;
+  return {
+    uri: rotated.uri,
+    payload: { mimeType: image.payload.mimeType, data: rotated.base64 },
+  };
 }
 
 /**
@@ -149,6 +182,11 @@ export async function deleteGarmentPhoto(photoPath: string): Promise<void> {
 
 /** Opções de recorte: peças usam quadrado; o provador usa retrato (3:4). */
 export interface PickImageOptions {
+  /**
+   * Abre a tela de recorte. Desligado nas peças: no iPhone o recorte é sempre
+   * quadrado e cortava camisetas e calças. A remoção de fundo já isola a peça.
+   */
+  crop?: boolean;
   aspect?: [number, number];
   /** Complemento da mensagem de permissão, ex.: "a imagem da peça". */
   subject?: string;
@@ -157,7 +195,11 @@ export interface PickImageOptions {
 export async function pickImageFromGallery(
   options: PickImageOptions = {},
 ): Promise<string | null> {
-  const { aspect = [1, 1], subject = "a imagem da peça" } = options;
+  const {
+    crop = false,
+    aspect = [1, 1],
+    subject = "a imagem da peça",
+  } = options;
   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
   if (status !== "granted") {
@@ -170,9 +212,9 @@ export async function pickImageFromGallery(
 
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
-    allowsEditing: true,
+    allowsEditing: crop,
     aspect,
-    quality: 0.8,
+    quality: 1,
   });
 
   if (!result.canceled && result.assets[0]?.uri) {
@@ -185,7 +227,11 @@ export async function pickImageFromGallery(
 export async function takePhotoWithCamera(
   options: PickImageOptions = {},
 ): Promise<string | null> {
-  const { aspect = [1, 1], subject = "a imagem da peça" } = options;
+  const {
+    crop = false,
+    aspect = [1, 1],
+    subject = "a imagem da peça",
+  } = options;
   const { status } = await ImagePicker.requestCameraPermissionsAsync();
 
   if (status !== "granted") {
@@ -197,9 +243,9 @@ export async function takePhotoWithCamera(
   }
 
   const result = await ImagePicker.launchCameraAsync({
-    allowsEditing: true,
+    allowsEditing: crop,
     aspect,
-    quality: 0.8,
+    quality: 1,
   });
 
   if (!result.canceled && result.assets[0]?.uri) {

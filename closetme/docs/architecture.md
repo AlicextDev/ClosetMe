@@ -24,7 +24,7 @@ O ClosetMe adota uma arquitetura modular que separa claramente rotas, regras de 
 * **`src/constants/`**: Categorias, cores, estilos e regras de recomendação.
 
 * **`supabase/migrations/`**: Esquema do banco em SQL (tabelas, regras RLS, funções e bucket de fotos).
-* **`supabase/functions/`**: Edge Functions: IA (`analyze-garment` e `remove-garment-background`) provador virtual (`virtual-try-on`) e exclusão de conta (`delete-account`).
+* **`supabase/functions/`**: Edge Functions: IA (`analyze-garment`, que também diz quanto girar a foto, e `remove-garment-background`, que tira o fundo com a Poof e melhora a luz com o Cloudinary) provador virtual (`virtual-try-on`) e exclusão de conta (`delete-account`).
 
 ---
 

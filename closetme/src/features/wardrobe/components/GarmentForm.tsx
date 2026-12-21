@@ -14,6 +14,7 @@ import { identifyGarmentFromImage } from "@/features/wardrobe/services/garmentAi
 import {
   pickImageFromGallery,
   processGarmentImage,
+  rotateProcessedImage,
   takePhotoWithCamera,
   type ProcessedImage,
 } from "@/features/wardrobe/services/imageService";
@@ -104,14 +105,19 @@ export function GarmentForm({
   async function handleRawImage(rawUri: string) {
     try {
       setProcessingPhoto(true);
-      const processed = await processGarmentImage(rawUri);
+      let processed = await processGarmentImage(rawUri);
+
+      // A IA também diz quanto girar a foto para a peça ficar em pé. Na
+      // edição ela roda só para isso: os campos já preenchidos não mudam.
+      const detected = await identifyGarmentFromImage(processed.payload);
+      if (detected?.rotation) {
+        processed = await rotateProcessedImage(processed, detected.rotation);
+      }
       setProcessedImage(processed);
       setPhotoUri(processed.uri);
       setPhotoChanged(true);
 
-      if (!autoFillFromPhoto) return;
-      const detected = await identifyGarmentFromImage(processed.payload);
-      if (detected) {
+      if (detected && autoFillFromPhoto) {
         if (!name.trim()) setName(detected.name);
         setCategory(detected.category);
         setColor(detected.color);
@@ -227,8 +233,8 @@ export function GarmentForm({
             processing={processingPhoto}
             processingLabel={
               autoFillFromPhoto
-                ? "Preparando foto e identificando peça..."
-                : "Preparando foto..."
+                ? "Tirando o fundo, ajustando a luz e identificando a peça..."
+                : "Tirando o fundo e ajustando a luz..."
             }
             onTakePhoto={handleTakePhoto}
             onPickImage={handlePickImage}

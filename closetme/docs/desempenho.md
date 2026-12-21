@@ -79,4 +79,4 @@ O tempo do provador depende da fila da GPU gratuita do Hugging Face. Com fila, p
   guarda-roupa.
 - As fontes são as únicas coisas carregadas antes da primeira tela.
 - As fotos das peças vêm do armazenamento privado com links válidos por 1 hora e já reduzidas
-  (600–800 px) no cadastro.
+  no cadastro (até 1.200 px para o servidor e 900 px na foto guardada).

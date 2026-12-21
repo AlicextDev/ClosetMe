@@ -37,12 +37,13 @@ export const HELP_TOPICS: HelpTopic[] = [
     steps: [
       "Na aba Guarda-roupa, toque no botão + no canto de cima.",
       "Toque em Câmera para fotografar a peça ou em Galeria para escolher uma foto.",
-      "Aguarde alguns segundos: o app tira o fundo da foto e sugere categoria, cor, estilo e estação.",
+      "Aguarde alguns segundos: o app tira o fundo, ajusta a luz, deixa a peça em pé e sugere categoria, cor, estilo e estação.",
       "Confira o que foi preenchido e corrija se precisar. O tamanho é opcional.",
       "Toque em Salvar peça.",
     ],
     tips: [
-      "Fotografe a peça esticada, sobre uma superfície lisa e com boa luz.",
+      "Fotografe a peça esticada, sobre uma superfície lisa e com boa luz. Pode ser de qualquer lado: o app deixa a peça em pé sozinho.",
+      "Enquadre a peça inteira: a foto não é recortada.",
       "Uma peça pode ter mais de um estilo (ex.: Casual e Elegante).",
       "Se a análise automática falhar, é só preencher os campos à mão.",
     ],
