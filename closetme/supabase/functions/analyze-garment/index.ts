@@ -2,7 +2,8 @@
 // Responde { result: {...} } ou { result: null } quando a IA não conseguir analisar;
 // nesse caso o app segue com o preenchimento manual.
 import {
-  authorizeAndConsumeQuota,
+  consumeAiQuota,
+  getAuthenticatedUser,
   HttpError,
   json,
   readImage,
@@ -31,8 +32,10 @@ serve(async (req) => {
     throw new HttpError(503, "Análise por IA indisponível no momento.");
   }
 
+  // Ordem: login, imagem válida e só então a cota (imagem inválida não gasta cota).
+  const { supabase } = await getAuthenticatedUser(req);
   const image = await readImage(req);
-  await authorizeAndConsumeQuota(req);
+  await consumeAiQuota(supabase);
 
   const body = JSON.stringify({
     contents: [

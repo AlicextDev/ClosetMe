@@ -2,7 +2,8 @@
 // PNG em base64, ou { result: null } se o serviço falhar (o app usa a foto original).
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import {
-  authorizeAndConsumeQuota,
+  consumeAiQuota,
+  getAuthenticatedUser,
   HttpError,
   json,
   readImage,
@@ -16,8 +17,10 @@ serve(async (req) => {
     throw new HttpError(503, "Remoção de fundo indisponível no momento.");
   }
 
+  // Ordem: login, imagem válida e só então a cota (imagem inválida não gasta cota).
+  const { supabase } = await getAuthenticatedUser(req);
   const image = await readImage(req);
-  await authorizeAndConsumeQuota(req);
+  await consumeAiQuota(supabase);
 
   try {
     const form = new FormData();
