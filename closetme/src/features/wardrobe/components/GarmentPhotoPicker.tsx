@@ -8,6 +8,7 @@ import {
   typography,
 } from "@/theme";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import {
   ActivityIndicator,
   Pressable,
@@ -108,6 +109,15 @@ export function GarmentPhotoPicker({
               <Text style={styles.actionText}>Galeria</Text>
             </Pressable>
           </View>
+          <Pressable
+            onPress={() => router.push("/photo-guide")}
+            style={styles.guideLink}
+            accessibilityRole="button"
+            hitSlop={8}
+          >
+            <Feather name="sun" size={16} color={colors.text.primary} />
+            <Text style={styles.guideText}>Como tirar uma boa foto</Text>
+          </Pressable>
         </View>
       )}
     </View>
@@ -164,6 +174,17 @@ const styles = StyleSheet.create({
     ...typography.scale.small,
     fontFamily: typography.fontFamily.button,
     color: colors.text.primary,
+  },
+  guideLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    marginTop: spacing.lg,
+  },
+  guideText: {
+    ...typography.scale.small,
+    color: colors.text.primary,
+    textDecorationLine: "underline",
   },
   previewContainer: {
     width: "100%",

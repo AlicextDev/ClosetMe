@@ -6,7 +6,7 @@ import {
 } from "@/features/help/helpContent";
 import { colors, radii, retroShadow, spacing, typography } from "@/theme";
 import { Feather } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -82,6 +82,19 @@ function TopicCard({
               <Text style={styles.stepText}>{step}</Text>
             </View>
           ))}
+          {topic.id === "add-garment" ? (
+            <Pressable
+              onPress={() => router.push("/photo-guide")}
+              style={styles.guideLink}
+              accessibilityRole="button"
+              hitSlop={8}
+            >
+              <Feather name="sun" size={16} color={colors.text.primary} />
+              <Text style={styles.guideText}>
+                Ver o tutorial: fotos sem sombra
+              </Text>
+            </Pressable>
+          ) : null}
           {topic.tips?.length ? (
             <View style={styles.tips}>
               <Text style={styles.tipsTitle}>Bom saber</Text>
@@ -153,6 +166,17 @@ const styles = StyleSheet.create({
     flex: 1,
     ...typography.scale.small,
     color: colors.text.primary,
+  },
+  guideLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+  guideText: {
+    ...typography.scale.small,
+    color: colors.text.primary,
+    textDecorationLine: "underline",
   },
   tips: {
     marginTop: spacing.sm,
