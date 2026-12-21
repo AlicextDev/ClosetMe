@@ -62,22 +62,23 @@ function AnimatedOutfitItem({
               <Photo
                 source={{ uri: garment.photoUrl }}
                 style={styles.image}
+                contentFit="contain"
                 onError={onImageError}
               />
             ) : (
               <MaterialCommunityIcons
                 name={getCategoryIcon(garment.category)}
-                size={36}
+                size={64}
                 color={colors.text.secondary}
               />
             )}
           </View>
-          <View style={styles.garmentDetails}>
-            <Text style={styles.stepIndex}>
-              Passo {index + 1} · {catLabel}
-            </Text>
-            <Text style={styles.garmentName}>{garment.name}</Text>
-          </View>
+          <Text style={styles.garmentName} numberOfLines={2}>
+            {garment.name}
+          </Text>
+          <Text style={styles.stepIndex}>
+            Passo {index + 1} · {catLabel}
+          </Text>
         </View>
       </TartanCard>
     </Animated.View>
@@ -217,7 +218,7 @@ export default function OutfitSuggestionScreen() {
 
           <View style={styles.verticalOutfitStack}>
             {loading ? (
-              <SkeletonList count={3} rowHeight={104} />
+              <SkeletonList count={3} rowHeight={260} />
             ) : (
               garments.map((g, index) => (
                 <AnimatedOutfitItem
@@ -340,38 +341,37 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginBottom: spacing.xl,
   },
+  // Uma peça embaixo da outra: foto grande e centralizada, nome pequeno
+  // embaixo (como o look é vestido, de cima para baixo).
   garmentRowContent: {
-    flexDirection: "row",
     alignItems: "center",
     padding: spacing.sm,
   },
   garmentThumbnail: {
-    width: 76,
-    height: 76,
+    width: "100%",
+    height: 200,
     borderRadius: radii.md,
     backgroundColor: colors.surfaceAlt,
     justifyContent: "center",
     alignItems: "center",
     overflow: "hidden",
-    marginRight: spacing.lg,
   },
   image: {
     width: "100%",
     height: "100%",
   },
-  garmentDetails: {
-    flex: 1,
+  garmentName: {
+    ...typography.scale.small,
+    fontFamily: typography.fontFamily.button,
+    color: colors.text.primary,
+    textAlign: "center",
+    marginTop: spacing.sm,
   },
   stepIndex: {
     ...typography.scale.caption,
-    fontFamily: typography.fontFamily.button,
     color: colors.text.secondary,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-  garmentName: {
-    ...typography.scale.title3,
-    color: colors.text.primary,
+    textAlign: "center",
+    marginTop: 2,
   },
   explanationCard: {
     flexDirection: "row",
