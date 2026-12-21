@@ -3,7 +3,7 @@ import { GARMENT_PHOTOS_BUCKET, supabase } from "@/lib/supabase";
 import { decode } from "base64-arraybuffer";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
-import { Alert } from "react-native";
+import { showAlert } from "@/lib/alert";
 import type { ImagePayload } from "./garmentAiService";
 
 /** Foto pronta para exibir, analisar com IA e enviar ao Storage. */
@@ -160,7 +160,7 @@ export async function pickImageFromGallery(
   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
   if (status !== "granted") {
-    Alert.alert(
+    showAlert(
       "Permissão necessária",
       `Precisamos de acesso às suas fotos para você escolher ${subject}.`,
     );
@@ -188,7 +188,7 @@ export async function takePhotoWithCamera(
   const { status } = await ImagePicker.requestCameraPermissionsAsync();
 
   if (status !== "granted") {
-    Alert.alert(
+    showAlert(
       "Permissão necessária",
       `Precisamos de acesso à sua câmera para você fotografar ${subject}.`,
     );

@@ -79,7 +79,7 @@ export default function WeeklyLooksScreen() {
 
   function openLook(look: WeeklyLook) {
     router.push({
-      pathname: "/outfit/suggestion" as any,
+      pathname: "/outfit/suggestion",
       params: {
         occasion: look.occasion,
         occasionName: look.occasionName ?? "",

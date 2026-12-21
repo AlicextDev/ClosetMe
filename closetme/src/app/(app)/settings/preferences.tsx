@@ -1,3 +1,4 @@
+import { showAlert } from "@/lib/alert";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -20,7 +21,6 @@ import type { GarmentColor, UserPreferences } from "@/types";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  Alert,
   Platform,
   ScrollView,
   StyleSheet,
@@ -47,7 +47,7 @@ export default function PreferencesScreen() {
       .then(setPrefs)
       .catch((err) => {
         console.warn("[ClosetMe] Erro ao carregar preferências:", err);
-        Alert.alert("Erro", "Não foi possível carregar suas preferências.");
+        showAlert("Erro", "Não foi possível carregar suas preferências.");
       })
       .finally(() => setLoading(false));
   }, [user]);
@@ -75,7 +75,7 @@ export default function PreferencesScreen() {
       await setTryOnConsent(user.uid, false);
       setTryOnConsentState(null);
     } catch {
-      Alert.alert("Erro", "Não foi possível retirar a autorização.");
+      showAlert("Erro", "Não foi possível retirar a autorização.");
     }
   }
 
@@ -89,7 +89,7 @@ export default function PreferencesScreen() {
         true,
       ).catch(() => false);
       if (prefs.weeklySuggestions && !scheduled && Platform.OS !== "web") {
-        Alert.alert(
+        showAlert(
           "Notificações desligadas",
           "Os looks da semana continuam no app, mas para receber o aviso libere as notificações do ClosetMe nos ajustes do celular.",
         );
@@ -97,10 +97,7 @@ export default function PreferencesScreen() {
       router.back();
     } catch (err) {
       console.warn("[ClosetMe] Erro ao salvar preferências:", err);
-      Alert.alert(
-        "Erro ao salvar",
-        "Não foi possível salvar. Tente novamente.",
-      );
+      showAlert("Erro ao salvar", "Não foi possível salvar. Tente novamente.");
     } finally {
       setSaving(false);
     }

@@ -1,3 +1,4 @@
+import { showAlert } from "@/lib/alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -8,7 +9,6 @@ import { router } from "expo-router";
 import { markStartupComplete } from "@/lib/performance";
 import { useEffect, useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -31,7 +31,7 @@ export default function SignInScreen() {
 
   async function handleSignIn() {
     if (!email.trim() || !password) {
-      Alert.alert(
+      showAlert(
         "Campos obrigatórios",
         "Por favor, preencha seu e-mail e senha.",
       );
@@ -43,7 +43,7 @@ export default function SignInScreen() {
       await signIn(email, password);
       router.replace("/(app)/(tabs)/wardrobe");
     } catch (err: any) {
-      Alert.alert("Erro ao entrar", translateAuthError(err.code || ""));
+      showAlert("Erro ao entrar", translateAuthError(err.code || ""));
     } finally {
       setLoading(false);
     }

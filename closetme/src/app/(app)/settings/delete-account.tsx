@@ -1,3 +1,4 @@
+import { confirmAction, showAlert } from "@/lib/alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
@@ -7,7 +8,6 @@ import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -32,16 +32,11 @@ export default function DeleteAccountScreen() {
       setDeleting(true);
       setError(undefined);
       await deleteAccount(password);
-      if (Platform.OS === "web") {
-        window.alert("Sua conta e todos os seus dados foram excluídos.");
-        finish();
-      } else {
-        Alert.alert(
-          "Conta excluída",
-          "Sua conta e todos os seus dados foram excluídos.",
-          [{ text: "OK", onPress: finish }],
-        );
-      }
+      showAlert(
+        "Conta excluída",
+        "Sua conta e todos os seus dados foram excluídos.",
+        finish,
+      );
     } catch (err: any) {
       setError(err?.message ?? "Não foi possível excluir a conta.");
     } finally {
@@ -49,21 +44,19 @@ export default function DeleteAccountScreen() {
     }
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     if (!password) {
       setError("Informe sua senha para confirmar.");
       return;
     }
-    const message =
-      "Esta ação é permanente e não pode ser desfeita. Deseja excluir sua conta?";
-    if (Platform.OS === "web") {
-      if (window.confirm(message)) executeDelete();
-      return;
-    }
-    Alert.alert("Excluir conta", message, [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Excluir", style: "destructive", onPress: executeDelete },
-    ]);
+    const confirmed = await confirmAction({
+      title: "Excluir conta",
+      message:
+        "Esta ação é permanente e não pode ser desfeita. Deseja excluir sua conta?",
+      confirmText: "Excluir",
+      destructive: true,
+    });
+    if (confirmed) await executeDelete();
   }
 
   return (

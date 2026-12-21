@@ -1,21 +1,15 @@
+import { confirmAction } from "@/lib/alert";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { colors, radii, retroShadow, spacing, typography } from "@/theme";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import type React from "react";
-import {
-  Alert,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const MENU: {
-  route: string;
+  route: Href;
   title: string;
   subtitle: string;
   icon: React.ComponentProps<typeof Feather>["name"];
@@ -48,22 +42,14 @@ export default function ProfileScreen() {
     router.replace("/(auth)/sign-in");
   }
 
-  function handleSignOut() {
-    if (Platform.OS === "web") {
-      if (window.confirm("Tem certeza que deseja sair da conta?")) {
-        executeSignOut();
-      }
-      return;
-    }
-
-    Alert.alert("Sair da conta", "Tem certeza que deseja sair?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Sair",
-        style: "destructive",
-        onPress: executeSignOut,
-      },
-    ]);
+  async function handleSignOut() {
+    const confirmed = await confirmAction({
+      title: "Sair da conta",
+      message: "Tem certeza que deseja sair?",
+      confirmText: "Sair",
+      destructive: true,
+    });
+    if (confirmed) await executeSignOut();
   }
 
   return (
@@ -91,8 +77,8 @@ export default function ProfileScreen() {
 
         {MENU.map((item) => (
           <Pressable
-            key={item.route}
-            onPress={() => router.push(item.route as any)}
+            key={String(item.route)}
+            onPress={() => router.push(item.route)}
             style={styles.menuItem}
             accessibilityRole="button"
           >
@@ -116,7 +102,7 @@ export default function ProfileScreen() {
             onPress={handleSignOut}
           />
           <Pressable
-            onPress={() => router.push("/settings/delete-account" as any)}
+            onPress={() => router.push("/settings/delete-account")}
             style={styles.deleteLink}
           >
             <Text style={styles.deleteText}>Excluir conta</Text>
