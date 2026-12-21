@@ -1,7 +1,7 @@
 import { SignedUrlCache } from "@/lib/photoCache";
 import { invokeWithRetry } from "@/lib/functions";
 import { GARMENT_PHOTOS_BUCKET, supabase } from "@/lib/supabase";
-import { decode } from "base64-arraybuffer";
+import { decode, encode } from "base64-arraybuffer";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { showAlert } from "@/lib/alert";
@@ -83,6 +83,22 @@ export async function processGarmentImage(
   }
 
   return { uri: resized.uri, payload: jpegPayload };
+}
+
+/** Baixa a foto já salva de uma peça, para poder girá-la na edição. */
+export async function loadSavedPhoto(url: string): Promise<ProcessedImage> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Falha ao baixar a foto (${response.status})`);
+  }
+  const mimeType = response.headers.get("content-type")?.includes("png")
+    ? "image/png"
+    : "image/jpeg";
+  const data = encode(await response.arrayBuffer());
+  return {
+    uri: `data:${mimeType};base64,${data}`,
+    payload: { mimeType, data },
+  };
 }
 
 /**

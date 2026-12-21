@@ -1,4 +1,5 @@
 import { showAlert } from "@/lib/alert";
+import { haptics } from "@/lib/haptics";
 import { Chip } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -16,6 +17,7 @@ import {
 } from "@/features/wardrobe/utils/garmentSelection";
 import { identifyGarmentFromImage } from "@/features/wardrobe/services/garmentAiService";
 import {
+  loadSavedPhoto,
   pickImageFromGallery,
   processGarmentImage,
   rotateProcessedImage,
@@ -105,6 +107,7 @@ export function GarmentForm({
   const [size, setSize] = useState(initialValues?.size ?? "");
   const [processingPhoto, setProcessingPhoto] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [rotating, setRotating] = useState(false);
 
   async function handleRawImage(rawUri: string) {
     try {
@@ -147,6 +150,26 @@ export function GarmentForm({
   async function handleTakePhoto() {
     const uri = await takePhotoWithCamera();
     if (uri) await handleRawImage(uri);
+  }
+
+  /** Correção manual: a IA pode errar o lado em algumas peças. */
+  async function handleRotatePhoto() {
+    if (!photoUri || rotating) return;
+    setRotating(true);
+    haptics.select();
+    try {
+      // Na edição, a foto salva só é baixada se a pessoa quiser girar.
+      const current = processedImage ?? (await loadSavedPhoto(photoUri));
+      const rotated = await rotateProcessedImage(current, 90);
+      setProcessedImage(rotated);
+      setPhotoUri(rotated.uri);
+      setPhotoChanged(true);
+    } catch (err) {
+      console.warn("[ClosetMe] Falha ao girar a foto:", err);
+      showAlert("Foto não girada", "Não foi possível girar a foto. Tente de novo.");
+    } finally {
+      setRotating(false);
+    }
   }
 
   function handleRemovePhoto() {
@@ -242,6 +265,8 @@ export function GarmentForm({
             }
             onTakePhoto={handleTakePhoto}
             onPickImage={handlePickImage}
+            rotating={rotating}
+            onRotate={handleRotatePhoto}
             onRemove={handleRemovePhoto}
           />
 
@@ -336,7 +361,7 @@ export function GarmentForm({
             title={submitLabel}
             onPress={handleSave}
             loading={loading}
-            disabled={processingPhoto}
+            disabled={processingPhoto || rotating}
             style={styles.saveButton}
           />
         </ScrollView>
