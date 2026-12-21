@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { invokeWithRetry } from "@/lib/functions";
 import type {
   GarmentCategory,
   GarmentColor,
@@ -27,9 +27,9 @@ export interface ImagePayload {
 export async function identifyGarmentFromImage(
   image: ImagePayload,
 ): Promise<DetectedGarmentAttributes | null> {
-  const { data, error } = await supabase.functions.invoke<{
+  const { data, error } = await invokeWithRetry<{
     result: DetectedGarmentAttributes | null;
-  }>("analyze-garment", { body: image });
+  }>("analyze-garment", { ...image });
 
   if (error) {
     console.warn("[ClosetMe] Falha ao analisar a peça com IA:", error);

@@ -43,7 +43,7 @@ Você continua conectado mesmo fechando o app, até tocar em **Sair da conta**.
 
 1. Na tela de entrada, toque em **Esqueci minha senha**.
 2. Informe seu e-mail e toque em **Enviar código**.
-3. Abra o e-mail do ClosetMe e copie o código de 6 dígitos.
+3. Abra o e-mail do ClosetMe e copie o código numérico.
 4. Digite o código e a nova senha (pelo menos 8 caracteres) e toque em **Trocar senha**.
 
 O código vale por pouco tempo e só uma vez. Se não chegar, confira a caixa de spam ou toque em
