@@ -1,6 +1,8 @@
-# ClosetMe
+# ClosetMe: guia técnico
 
-Guarda-roupa inteligente: cadastre suas peças, receba sugestões de looks e salve suas combinações.
+Para conhecer o projeto e ver as telas, comece pela [apresentação](../README.md). Este guia é para
+quem vai instalar, rodar ou alterar o código.
+
 App mobile em Expo (React Native) com Supabase (Auth, Postgres, Storage e Edge Functions).
 
 ## Documentação
@@ -20,7 +22,7 @@ App mobile em Expo (React Native) com Supabase (Auth, Postgres, Storage e Edge F
 | `src/` | App (telas em `src/app`, regras de negócio em `src/features`). Veja `docs/architecture.md`. |
 | `docs/` | Arquitetura, glossário e `requisitos.md` (cada requisito do Documento de Visão e onde está implementado). |
 | `supabase/migrations/` | Esquema do banco: tabelas, regras de acesso (RLS), funções e bucket de fotos. |
-| `supabase/functions/` | Edge Functions: análise da peça com Gemini, remoção de fundo, provador virtual e exclusão de conta. Guardam as chaves de API. |
+| `supabase/functions/` | Edge Functions: análise da peça com Gemini, remoção de fundo e melhoria da luz, e exclusão de conta. Guardam as chaves de API. |
 
 ## Configuração
 
@@ -100,6 +102,7 @@ Os testes também rodam no GitHub Actions a cada push e pull request.
 
 | Versão | Novidades |
 | --- | --- |
+| Melhorias | Fotos inteiras, em pé e com luz ajustada; botão Girar; tutorial de fotos; várias cores e estações por peça; provador só manual; novo layout do look sugerido. |
 | Fase 6 | Manual do Usuário, Ajuda On-line no app, Guia de Instalação, rastreabilidade dos requisitos, exclusão de look salvo. |
 | Fase 5 | Provador virtual com e sem IA, com autorização de uso da imagem (o modo com IA foi retirado depois). |
 | Fase 4 | Looks da semana e aviso semanal. |
