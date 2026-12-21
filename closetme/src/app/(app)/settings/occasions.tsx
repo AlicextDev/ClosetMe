@@ -126,7 +126,7 @@ export default function OccasionsScreen() {
   return (
     <SafeAreaView style={styles.outer} edges={["top"]}>
       <KeyboardAvoidingView
-        style={{ flex: 1, width: "100%", alignItems: "center" }}
+        style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
@@ -219,10 +219,14 @@ export default function OccasionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  outer: { flex: 1, backgroundColor: colors.background, alignItems: "center" },
+  // Sem alignItems: "center" aqui. Centralizar o pai deixava a área de
+  // rolagem do tamanho do conteúdo: passava da tela (dava para arrastar
+  // para os lados) ou encolhia (caixa de senha minúscula).
+  outer: { flex: 1, backgroundColor: colors.background },
   content: {
     width: "100%",
     maxWidth: 500,
+    alignSelf: "center",
     paddingHorizontal: spacing.screenPadding,
     paddingTop: spacing.lg,
     paddingBottom: spacing.huge,
