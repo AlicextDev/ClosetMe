@@ -69,14 +69,16 @@ Na parte de baixo da tela ficam três abas:
    - tira o fundo da foto, deixando só a peça;
    - ajusta brilho, contraste e nitidez;
    - deixa a peça em pé, mesmo que a foto tenha sido tirada de lado ou de cabeça para baixo;
-   - sugere **categoria**, **cor**, **estilo** e **estação**.
+   - sugere **categoria**, **cores**, **estilo** e **estações**.
 4. Confira as informações e corrija o que precisar:
    - **Nome da peça**: por exemplo, "Camiseta básica".
    - **Categoria**: Parte de cima, Parte de baixo, Peça inteira, Calçado ou Acessório.
-   - **Cor**: escolha a cor principal.
+   - **Cores**: até 3. A primeira que você marcar é a principal (ex.: blusa preta com listras
+     brancas: Preta e depois Branca).
    - **Tamanho** (opcional): por exemplo, M, 40 ou Único.
    - **Estilo**: Casual, Elegante, Esportivo, Minimalista ou Criativo. Pode marcar mais de um.
-   - **Estação**: Verão, Inverno, Meia-estação ou Todo ano.
+   - **Estações**: Verão, Inverno e Meia-estação; pode marcar mais de uma. **Todo ano** vale para
+     todas e fica sozinha.
 5. Toque em **Salvar peça**.
 
 > **Dica:** fotografe a peça esticada, sobre uma superfície lisa e com boa luz, e enquadre a peça
@@ -109,6 +111,7 @@ Como os filtros se combinam:
 - Opções do **mesmo** filtro somam: *azul* ou *preta* mostra as peças azuis **e** as pretas.
 - Filtros **diferentes** se juntam: *azul* + *inverno* mostra só as peças azuis de inverno.
 - Ao escolher uma estação, as peças de **Todo ano** também aparecem.
+- Uma peça de várias cores ou estações aparece ao filtrar por qualquer uma delas.
 
 ### Editar
 

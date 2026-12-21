@@ -20,7 +20,11 @@ import { router } from "expo-router";
 import { Chip } from "@/components/ui/Chip";
 import { HelpButton } from "@/components/ui/HelpButton";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
-import { CATEGORIES, COLORS, SEASONS } from "@/constants";
+import { CATEGORIES } from "@/constants";
+import {
+  colorsLabel,
+  seasonsLabel,
+} from "@/features/wardrobe/utils/garmentDisplay";
 import { GarmentCard } from "@/features/wardrobe/components/GarmentCard";
 import { WardrobeFilterPanel } from "@/features/wardrobe/components/WardrobeFilterPanel";
 import { useGarments } from "@/features/wardrobe/hooks/useGarments";
@@ -71,11 +75,9 @@ export default function WardrobeScreen() {
   const isFiltering = activeFilterCount > 0 || search.trim().length > 0;
 
   function getGarmentSubtitle(garment: Garment) {
-    const colorLabel =
-      COLORS.find((c) => c.id === garment.color)?.label || garment.color;
-    const seasonLabel =
-      SEASONS.find((s) => s.id === garment.season)?.label || garment.season;
-    return [colorLabel, garment.size, seasonLabel].filter(Boolean).join(" · ");
+    return [colorsLabel(garment), garment.size, seasonsLabel(garment)]
+      .filter(Boolean)
+      .join(" · ");
   }
 
   function renderChip(

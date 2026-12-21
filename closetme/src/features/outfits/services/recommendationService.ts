@@ -19,7 +19,7 @@ function weightedPick(
   const weights = items.map((g) => {
     if (!prefs) return 1;
     const favorite =
-      prefs.favoriteColors.includes(g.color) ||
+      g.colors.some((c) => prefs.favoriteColors.includes(c)) ||
       g.styles.some((s) => prefs.favoriteStyles.includes(s));
     return favorite ? 3 : 1;
   });
@@ -55,8 +55,11 @@ export function generateOutfitRecommendation(
 
   const avoided = preferences?.avoidedColors ?? [];
   const prioritize = (list: Garment[]) => {
-    // Cores evitadas só entram se não houver outra opção.
-    const withoutAvoided = list.filter((g) => !avoided.includes(g.color));
+    // Cores evitadas só entram se não houver outra opção. Basta uma das
+    // cores da peça ser evitada para ela ficar de reserva.
+    const withoutAvoided = list.filter(
+      (g) => !g.colors.some((c) => avoided.includes(c)),
+    );
     const base = withoutAvoided.length > 0 ? withoutAvoided : list;
     // Prefere peças com afinidade com a ocasião, mas aceita todas do estilo.
     const preferred = base.filter((g) =>
@@ -112,11 +115,15 @@ export function generateOutfitRecommendation(
   } else {
     const chosenTop = pick(tops);
 
-    const compatibleBottoms = NEUTRAL_COLORS.includes(chosenTop.color)
+    // Peça só de cores neutras combina com tudo; com cor, a parte de baixo
+    // precisa repetir uma das cores dela ou ser neutra.
+    const isNeutral = (g: Garment) =>
+      g.colors.every((c) => NEUTRAL_COLORS.includes(c));
+    const compatibleBottoms = isNeutral(chosenTop)
       ? bottoms
       : bottoms.filter(
           (b) =>
-            b.color === chosenTop.color || NEUTRAL_COLORS.includes(b.color),
+            isNeutral(b) || b.colors.some((c) => chosenTop.colors.includes(c)),
         );
 
     outfitGarments.push(

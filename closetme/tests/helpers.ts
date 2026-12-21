@@ -1,20 +1,25 @@
-import type { Garment, GarmentCategory, GarmentStyle } from "@/types";
+import type {
+  Garment,
+  GarmentCategory,
+  GarmentColor,
+  GarmentStyle,
+} from "@/types";
 
 /** Peça mínima para os testes. */
 export function garment(
   id: string,
   category: GarmentCategory,
-  color: string,
+  color: GarmentColor | GarmentColor[],
   styles: GarmentStyle[],
-  season: Garment["season"] = "all_year",
+  season: Garment["seasons"][number] | Garment["seasons"] = "all_year",
 ): Garment {
   return {
     id,
     name: id,
     category,
-    color,
+    colors: Array.isArray(color) ? color : [color],
     styles,
-    season,
+    seasons: Array.isArray(season) ? season : [season],
     photoUrl: "",
     createdAt: 0,
   } as Garment;

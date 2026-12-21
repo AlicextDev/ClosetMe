@@ -90,4 +90,31 @@ describe("recomendação de looks (RF11–RF15)", () => {
       expect(r.garments?.[0].id).toBe("top-sport");
     }
   });
+
+  it("peça de várias cores: basta uma cor evitada para ficar de reserva", () => {
+    const list = [
+      garment("top-listrado", "top", ["white", "red"], ["casual"]),
+      garment("top-branco", "top", "white", ["casual"]),
+      garment("calca", "bottom", "black", ["casual"]),
+      garment("tenis", "shoes", "white", ["casual"]),
+    ];
+    const prefs = { ...noPrefs, avoidedColors: ["red" as const] };
+    for (let i = 0; i < 20; i++) {
+      const r = generateOutfitRecommendation(list, ["casual"], "casual", prefs);
+      expect(r.garments?.[0].id).toBe("top-branco");
+    }
+  });
+
+  it("parte de baixo combina se repetir qualquer cor da parte de cima", () => {
+    const list = [
+      garment("top-azul-rosa", "top", ["blue", "pink"], ["casual"]),
+      garment("saia-rosa", "bottom", "pink", ["casual"]),
+      garment("calca-verde", "bottom", "green", ["casual"]),
+      garment("tenis", "shoes", "white", ["casual"]),
+    ];
+    for (let i = 0; i < 20; i++) {
+      const r = generateOutfitRecommendation(list, ["casual"], "casual");
+      expect(r.garments?.[1].id).toBe("saia-rosa");
+    }
+  });
 });

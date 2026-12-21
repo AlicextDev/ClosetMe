@@ -3,8 +3,10 @@ import { createTestDb, USER_A as A, USER_B as B } from "./setup";
 
 let t: Awaited<ReturnType<typeof createTestDb>>;
 let garmentId: string;
-const insert = `insert into public.garments (name, category, color, styles, season, size, photo_path)
-  values ($1, 'top', $2, array['casual'], 'summer', $3, $4) returning id, size`;
+const insert = `insert into public.garments (name, category, colors, styles, seasons, size, photo_path)
+  values ($1, 'top', array[$2], array['casual'], array['summer'], $3, $4) returning id, size`;
+const insertLists = `insert into public.garments (name, category, colors, styles, seasons)
+  values ('X', 'top', $1::text[], array['casual'], $2::text[]) returning colors, seasons`;
 
 beforeAll(async () => {
   t = await createTestDb();
@@ -26,10 +28,32 @@ describe("peças: regras do banco (RF03–RF10, RNF01, RNF10)", () => {
     await expect(t.as(A, insert, ["X", "red", "   ", null])).rejects.toThrow();
   });
 
+  it("aceita até 3 cores e até 3 estações", async () => {
+    const r = await t.as(A, insertLists, [
+      ["black", "white", "red"],
+      ["summer", "winter", "mid_season"],
+    ]);
+    expect(r.rows[0]).toEqual({
+      colors: ["black", "white", "red"],
+      seasons: ["summer", "winter", "mid_season"],
+    });
+  });
+
+  it("recusa listas vazias, longas demais ou Todo ano com outra estação", async () => {
+    await expect(t.as(A, insertLists, [[], ["summer"]])).rejects.toThrow();
+    await expect(
+      t.as(A, insertLists, [["black", "white", "red", "blue"], ["summer"]]),
+    ).rejects.toThrow();
+    await expect(t.as(A, insertLists, [["black"], []])).rejects.toThrow();
+    await expect(
+      t.as(A, insertLists, [["black"], ["all_year", "summer"]]),
+    ).rejects.toThrow();
+  });
+
   it("a dona edita os atributos", async () => {
     const r = await t.as(
       A,
-      `update public.garments set name='Camiseta azul', color='blue', size='G' where id=$1 returning name, size`,
+      `update public.garments set name='Camiseta azul', colors=array['blue','white'], seasons=array['summer','mid_season'], size='G' where id=$1 returning name, size`,
       [garmentId],
     );
     expect(r.rows[0]).toMatchObject({ name: "Camiseta azul", size: "G" });

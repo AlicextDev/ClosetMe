@@ -10,6 +10,10 @@ import {
   STYLES,
 } from "@/constants";
 import { GarmentPhotoPicker } from "@/features/wardrobe/components/GarmentPhotoPicker";
+import {
+  toggleColor,
+  toggleSeason,
+} from "@/features/wardrobe/utils/garmentSelection";
 import { identifyGarmentFromImage } from "@/features/wardrobe/services/garmentAiService";
 import {
   pickImageFromGallery,
@@ -89,14 +93,14 @@ export function GarmentForm({
   const [category, setCategory] = useState<GarmentCategory | null>(
     initialValues?.category ?? null,
   );
-  const [color, setColor] = useState<GarmentColor | null>(
-    initialValues?.color ?? null,
+  const [garmentColors, setGarmentColors] = useState<GarmentColor[]>(
+    initialValues?.colors ?? [],
   );
   const [selectedStyles, setSelectedStyles] = useState<GarmentStyle[]>(
     initialValues?.styles ?? [],
   );
-  const [season, setSeason] = useState<GarmentSeason | null>(
-    initialValues?.season ?? null,
+  const [seasons, setSeasons] = useState<GarmentSeason[]>(
+    initialValues?.seasons ?? [],
   );
   const [size, setSize] = useState(initialValues?.size ?? "");
   const [processingPhoto, setProcessingPhoto] = useState(false);
@@ -120,9 +124,9 @@ export function GarmentForm({
       if (detected && autoFillFromPhoto) {
         if (!name.trim()) setName(detected.name);
         setCategory(detected.category);
-        setColor(detected.color);
+        if (detected.colors.length > 0) setGarmentColors(detected.colors);
         if (detected.styles?.length > 0) setSelectedStyles(detected.styles);
-        setSeason(detected.season);
+        if (detected.seasons.length > 0) setSeasons(detected.seasons);
       }
     } catch (err) {
       console.warn("[ClosetMe] Falha ao processar a foto:", err);
@@ -166,16 +170,16 @@ export function GarmentForm({
       showAlert("Categoria obrigatória", "Selecione a categoria da peça.");
       return;
     }
-    if (!color) {
-      showAlert("Cor obrigatória", "Selecione a cor da peça.");
+    if (garmentColors.length === 0) {
+      showAlert("Cor obrigatória", "Selecione pelo menos uma cor.");
       return;
     }
     if (selectedStyles.length === 0) {
       showAlert("Estilo obrigatório", "Selecione pelo menos um estilo.");
       return;
     }
-    if (!season) {
-      showAlert("Estação obrigatória", "Selecione a estação recomendada.");
+    if (seasons.length === 0) {
+      showAlert("Estação obrigatória", "Selecione pelo menos uma estação.");
       return;
     }
 
@@ -185,9 +189,9 @@ export function GarmentForm({
         {
           name: name.trim(),
           category,
-          color,
+          colors: garmentColors,
           styles: selectedStyles,
-          season,
+          seasons,
           size: size.trim() || undefined,
         },
         photoChanged ? processedImage : undefined,
@@ -280,14 +284,19 @@ export function GarmentForm({
             ))}
           </View>
 
-          <Text style={styles.sectionLabel}>Cor</Text>
+          <Text style={styles.sectionLabel}>Cores</Text>
+          <Text style={styles.sectionHelp}>
+            Até 3. A primeira que você marcar é a principal.
+          </Text>
           <View style={styles.chipsRow}>
             {COLORS.map((item) => (
               <Chip
                 key={item.id}
                 label={item.label}
-                selected={color === item.id}
-                onPress={() => setColor(item.id)}
+                selected={garmentColors.includes(item.id)}
+                onPress={() =>
+                  setGarmentColors((prev) => toggleColor(prev, item.id))
+                }
                 dotColor={item.hex}
               />
             ))}
@@ -306,14 +315,19 @@ export function GarmentForm({
             ))}
           </View>
 
-          <Text style={styles.sectionLabel}>Estação</Text>
+          <Text style={styles.sectionLabel}>Estações</Text>
+          <Text style={styles.sectionHelp}>
+            Pode escolher mais de uma. “Todo ano” vale para todas.
+          </Text>
           <View style={styles.chipsRow}>
             {SEASONS.map((item) => (
               <Chip
                 key={item.id}
                 label={item.label}
-                selected={season === item.id}
-                onPress={() => setSeason(item.id)}
+                selected={seasons.includes(item.id)}
+                onPress={() =>
+                  setSeasons((prev) => toggleSeason(prev, item.id))
+                }
               />
             ))}
           </View>

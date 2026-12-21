@@ -2,7 +2,7 @@ import { confirmAction, showAlert } from "@/lib/alert";
 import { Photo } from "@/components/ui/Photo";
 import { SkeletonDetail } from "@/components/ui/Skeleton";
 import { TartanCard } from "@/components/ui/TartanCard";
-import { CATEGORIES, COLORS, SEASONS, STYLES } from "@/constants";
+import { CATEGORIES, STYLES } from "@/constants";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import {
   checkGarmentDeletionImpact,
@@ -18,7 +18,11 @@ import {
   typography,
 } from "@/theme";
 import type { Garment } from "@/types";
-import { getCategoryIcon } from "@/features/wardrobe/utils/garmentDisplay";
+import {
+  colorsLabel,
+  getCategoryIcon,
+  seasonsLabel,
+} from "@/features/wardrobe/utils/garmentDisplay";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
@@ -116,10 +120,8 @@ export default function GarmentDetailScreen() {
   const categoryLabel =
     CATEGORIES.find((c) => c.id === garment.category)?.label ||
     garment.category;
-  const colorLabel =
-    COLORS.find((c) => c.id === garment.color)?.label || garment.color;
-  const seasonLabel =
-    SEASONS.find((s) => s.id === garment.season)?.label || garment.season;
+  const colorLabel = colorsLabel(garment);
+  const seasonLabel = seasonsLabel(garment);
   const stylesLabel = garment.styles
     .map((s) => STYLES.find((st) => st.id === s)?.label || s)
     .join(", ");
@@ -197,7 +199,9 @@ export default function GarmentDetailScreen() {
 
           <View style={styles.attributesCard}>
             <View style={styles.attributeRow}>
-              <Text style={styles.attributeName}>Cor</Text>
+              <Text style={styles.attributeName}>
+                {garment.colors.length > 1 ? "Cores" : "Cor"}
+              </Text>
               <Text style={styles.attributeValue}>{colorLabel}</Text>
             </View>
 
@@ -214,7 +218,9 @@ export default function GarmentDetailScreen() {
             </View>
 
             <View style={[styles.attributeRow, { borderBottomWidth: 0 }]}>
-              <Text style={styles.attributeName}>Estação</Text>
+              <Text style={styles.attributeName}>
+                {garment.seasons.length > 1 ? "Estações" : "Estação"}
+              </Text>
               <Text style={styles.attributeValue}>{seasonLabel}</Text>
             </View>
           </View>

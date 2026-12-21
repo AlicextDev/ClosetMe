@@ -60,7 +60,10 @@ export function filterGarments(
     ) {
       return false;
     }
-    if (filters.colors.length > 0 && !filters.colors.includes(g.color)) {
+    if (
+      filters.colors.length > 0 &&
+      !g.colors.some((c) => filters.colors.includes(c))
+    ) {
       return false;
     }
     if (
@@ -71,8 +74,8 @@ export function filterGarments(
     }
     if (
       filters.seasons.length > 0 &&
-      g.season !== "all_year" &&
-      !filters.seasons.includes(g.season)
+      !g.seasons.includes("all_year") &&
+      !g.seasons.some((s) => filters.seasons.includes(s))
     ) {
       return false;
     }

@@ -37,14 +37,14 @@ export const HELP_TOPICS: HelpTopic[] = [
     steps: [
       "Na aba Guarda-roupa, toque no botão + no canto de cima.",
       "Toque em Câmera para fotografar a peça ou em Galeria para escolher uma foto.",
-      "Aguarde alguns segundos: o app tira o fundo, ajusta a luz, deixa a peça em pé e sugere categoria, cor, estilo e estação.",
+      "Aguarde alguns segundos: o app tira o fundo, ajusta a luz, deixa a peça em pé e sugere categoria, cores, estilo e estações.",
       "Confira o que foi preenchido e corrija se precisar. O tamanho é opcional.",
       "Toque em Salvar peça.",
     ],
     tips: [
       "Fotografe a peça esticada, sobre uma superfície lisa e com boa luz. Pode ser de qualquer lado: o app deixa a peça em pé sozinho.",
       "Enquadre a peça inteira: a foto não é recortada.",
-      "Uma peça pode ter mais de um estilo (ex.: Casual e Elegante).",
+      "Uma peça pode ter mais de um estilo (ex.: Casual e Elegante), até 3 cores (a primeira é a principal) e mais de uma estação.",
       "Se a análise automática falhar, é só preencher os campos à mão.",
     ],
   },
@@ -62,6 +62,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     tips: [
       "Dentro de um mesmo filtro, as opções somam (ex.: azul OU preta). Filtros diferentes se combinam (ex.: azul E inverno).",
       "Ao filtrar por uma estação, as peças de Todo ano também aparecem.",
+      "Uma peça de várias cores ou estações aparece ao filtrar por qualquer uma delas.",
       "Antes de excluir, o app avisa quantos looks salvos usam a peça; esses looks são apagados junto.",
     ],
   },
