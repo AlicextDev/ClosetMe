@@ -16,7 +16,7 @@ Este documento estabelece a equivalência oficial entre os termos de negócio ex
 | **Estação** | `season` | `GarmentSeason` | Clima recomendado (verão, inverno, meia-estação, todo ano). |
 | **Categoria** | `category` | `GarmentCategory` | Tipo estrutural (parte de cima, parte de baixo, peça inteira, calçado, acessório). |
 | **Cor** | `color` | `GarmentColor` | Cor predominante (preta, branca, cinza, azul, verde, rosa). |
-| **Provador Virtual** | *Virtual Fitting* | *Fora do MVP* | Recurso futuro com IA para simulação visual. |
+| **Provador Virtual** | *Virtual Fitting* | `OverlayCanvas` | Tela onde a pessoa coloca as fotos das peças sobre uma foto dela e ajusta posição, tamanho e giro. |
 
 ---
 

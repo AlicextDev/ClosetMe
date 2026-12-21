@@ -5,7 +5,7 @@ Como o ClosetMe mede os requisitos de desempenho do Documento de Visão e os res
 | Requisito | Meta |
 | --- | --- |
 | **RNF04** | A tela inicial deve abrir em até **2 segundos**. |
-| **RNF09** | O provador virtual deve gerar o resultado em até **30 segundos**. |
+| **RNF09** | O provador virtual deve gerar o resultado em até **30 segundos**. Com o provador só manual, o resultado é instantâneo. |
 
 ## Como o app mede
 
@@ -15,14 +15,11 @@ terminal do Expo (as mensagens começam com `[ClosetMe][desempenho]`):
 - **Abertura (RNF04):** do início do código do app até a primeira tela útil: a **tela de
   login** (sem sessão) ou o **guarda-roupa carregado do servidor** (com sessão). Só a primeira
   abertura de cada execução conta.
-- **Provador com IA (RNF09):** do toque em **Provar com IA** até a imagem chegar ao celular. O
-  tempo também aparece para o usuário embaixo do resultado ("Gerado em X s").
 
 Exemplo do que aparece no terminal:
 
 ```text
 [ClosetMe][desempenho] Abertura até guarda-roupa carregado: 1240 ms (meta: 2000 ms, dentro)
-[ClosetMe][desempenho] Provador com IA: 24850 ms (meta: 30000 ms, dentro)
 ```
 
 > O tempo de abertura medido pelo app começa quando o código JavaScript começa a rodar. Antes
@@ -47,8 +44,6 @@ Exemplo do que aparece no terminal:
      quadro).
 6. Use a **mediana** das 5 medições (o valor do meio, depois de ordenar).
 
-Para o provador: faça 5 provas com IA (o limite diário é 5) e anote o "Gerado em X s" de cada uma.
-
 ## Resultados
 
 ### Abertura (RNF04)
@@ -63,15 +58,10 @@ Para o provador: faça 5 provas com IA (o limite diário é 5) e anote o "Gerado
 A medição no navegador serve só de referência: no celular entram o carregamento do app e a
 consulta ao servidor, que dependem do aparelho e da internet.
 
-### Provador com IA (RNF09)
+### Provador (RNF09)
 
-| Ambiente | Medições | Resultado | Meta |
-| --- | --- | --- | --- |
-| Pipeline do servidor com as imagens de exemplo do modelo (dezembro de 2026) | 2 | ≈ 23,6 s e ≈ 25 s | ✅ |
-| App no celular, ponta a ponta | *a medir* | — | — |
-
-O tempo do provador depende da fila da GPU gratuita do Hugging Face. Com fila, pode passar de
-30 s; o servidor desiste depois de 120 s e o app sugere o modo sem IA, que é instantâneo.
+O provador é só manual: as peças aparecem sobre a foto na hora, no próprio celular, sem esperar
+servidor. O modo com IA, que levava de 23 a 25 s, foi retirado em dezembro de 2026.
 
 ## O que já ajuda a abrir rápido
 

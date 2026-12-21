@@ -39,8 +39,7 @@ após 1 semana sem uso; para reativar, abra o projeto no painel e clique em *Res
    *Publishable key* (*Project Settings > API Keys*). O `.env` não vai para o git.
 4. **Segredos das APIs de IA:** em *Edge Functions > Secrets*, cadastre `GEMINI_API_KEY` e
    `POOF_API_KEY`. Opcionais: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` e
-   `CLOUDINARY_API_SECRET` (conta grátis do Cloudinary) melhoram a luz e a nitidez das fotos; `HF_TOKEN` (token de leitura gratuito do Hugging Face) aumenta a
-   cota diária do provador virtual com IA; sem ele, o provador funciona com a cota anônima.
+   `CLOUDINARY_API_SECRET` (conta grátis do Cloudinary) melhoram a luz e a nitidez das fotos.
 5. **Publique as Edge Functions** com o Supabase CLI (não precisa instalar, roda com `npx`):
 
    ```bash
@@ -49,7 +48,6 @@ após 1 semana sem uso; para reativar, abra o projeto no painel e clique em *Res
    npx supabase functions deploy analyze-garment
    npx supabase functions deploy remove-garment-background
    npx supabase functions deploy delete-account
-   npx supabase functions deploy virtual-try-on
    ```
 
 6. **Confirmação de e-mail (opcional):** por padrão o Supabase pede que o usuário confirme o
@@ -85,16 +83,15 @@ npx supabase gen types typescript --project-id <id-do-projeto> > src/types/datab
   (preferências, cores evitadas, ocasiões personalizadas) e looks da semana.
 - **Banco** (`tests/db`): aplica todas as migrações num Postgres em memória
   ([PGlite](https://pglite.dev)) e confere as regras de segurança: cada usuário só acessa os
-  próprios dados, validações, limites (20 ocasiões, 5 provas com IA por dia), consentimento do
-  provador e exclusão completa da conta.
+  próprios dados, validações, limites (20 ocasiões e cota diária de IA) e exclusão completa da
+  conta.
 
 Os testes também rodam no GitHub Actions a cada push e pull request.
 
 ## Problemas conhecidos
 
-- **Provador com IA:** usa uma GPU gratuita e compartilhada do Hugging Face. Pode haver fila ou
-  indisponibilidade; o app avisa e o modo sem IA continua funcionando. Veste só peças de cima,
-  com limite de 5 provas por dia por usuário. O modelo (IDM-VTON) tem licença não comercial.
+- **Provador virtual:** é manual: a pessoa posiciona as fotos das peças sobre a própria foto. O
+  modo com IA foi retirado porque o modelo gratuito (IDM-VTON) só vestia peças de cima.
 - **Aviso semanal:** é uma notificação local do celular; não existe na versão para navegador.
 - **Projeto gratuito do Supabase:** pausa após 1 semana sem uso (reative com *Restore*).
 - **Confirmação de e-mail:** o servidor de e-mail gratuito do Supabase envia poucos e-mails por hora.
@@ -104,7 +101,7 @@ Os testes também rodam no GitHub Actions a cada push e pull request.
 | Versão | Novidades |
 | --- | --- |
 | Fase 6 | Manual do Usuário, Ajuda On-line no app, Guia de Instalação, rastreabilidade dos requisitos, exclusão de look salvo. |
-| Fase 5 | Provador virtual com e sem IA, com autorização de uso da imagem. |
+| Fase 5 | Provador virtual com e sem IA, com autorização de uso da imagem (o modo com IA foi retirado depois). |
 | Fase 4 | Looks da semana e aviso semanal. |
 | Fase 3 | Preferências, ocasiões personalizadas e exclusão de conta. |
 | Fase 2 | Busca, filtros, edição de peça, tamanho e novas cores. |
