@@ -13,9 +13,9 @@ Este documento estabelece a equivalência oficial entre os termos de negócio ex
 | **Guarda-roupa** | `wardrobe` | Rota `(tabs)/wardrobe` | Coleção de peças do usuário. |
 | **Ocasião** | `occasion` | `Occasion` | Momento de uso do look (trabalho, passeio, estudo). |
 | **Estilo** | `style` | `GarmentStyle` | Identidade visual da peça ou look (casual, elegante, esportivo, minimalista, criativo). |
-| **Estação** | `season` | `GarmentSeason` | Clima recomendado (verão, inverno, meia-estação, todo ano). |
+| **Estação** | `seasons` | `GarmentSeason[]` | Climas recomendados (verão, inverno, meia-estação), um ou mais; ou só todo ano. |
 | **Categoria** | `category` | `GarmentCategory` | Tipo estrutural (parte de cima, parte de baixo, peça inteira, calçado, acessório). |
-| **Cor** | `color` | `GarmentColor` | Cor predominante (preta, branca, cinza, azul, verde, rosa). |
+| **Cor** | `colors` | `GarmentColor[]` | Uma a três cores da peça; a primeira é a predominante. |
 | **Provador Virtual** | *Virtual Fitting* | `OverlayCanvas` | Tela onde a pessoa coloca as fotos das peças sobre uma foto dela e ajusta posição, tamanho e giro. |
 
 ---

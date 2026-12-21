@@ -49,7 +49,8 @@ serve(async (req) => {
             text:
               "Analise esta peça de roupa, calçado ou acessório e retorne os atributos: " +
               'nome em português (curto e descritivo, ex: "Saia rosa floral") e os códigos ' +
-              "exatos do schema para categoria, cor predominante, estilos (1 ou 2) e estação. " +
+              "exatos do schema para categoria, cores (1 ou 2, a predominante primeiro), estilos (1 ou 2) " +
+              "e estações (as que combinam com a peça; use só \"all_year\" se servir o ano todo). " +
               "A foto pode ter sido tirada com a peça no chão e o celular em qualquer posição. " +
               "Em rotation, diga quantos graus girar a foto no sentido horário para a peça " +
               "ficar em pé, como vestida por alguém de pé: gola ou alças para cima nas peças " +
@@ -66,12 +67,12 @@ serve(async (req) => {
         properties: {
           name: { type: "STRING" },
           category: { type: "STRING", enum: CATEGORIES },
-          color: { type: "STRING", enum: COLORS },
+          colors: { type: "ARRAY", items: { type: "STRING", enum: COLORS } },
           styles: { type: "ARRAY", items: { type: "STRING", enum: STYLES } },
-          season: { type: "STRING", enum: SEASONS },
+          seasons: { type: "ARRAY", items: { type: "STRING", enum: SEASONS } },
           rotation: { type: "STRING", enum: ROTATIONS },
         },
-        required: ["name", "category", "color", "styles", "season", "rotation"],
+        required: ["name", "category", "colors", "styles", "seasons", "rotation"],
       },
     },
   });
@@ -109,14 +110,20 @@ serve(async (req) => {
 
       const parsed = JSON.parse(rawText) as Record<string, unknown>;
       // Confere os valores mesmo com schema, para o app nunca receber códigos desconhecidos.
-      const styles = Array.isArray(parsed.styles)
-        ? parsed.styles.filter((s) => STYLES.includes(s as string)).slice(0, 2)
-        : [];
+      const pick = (value: unknown, allowed: string[], max: number) =>
+        Array.isArray(value)
+          ? [...new Set(value.filter((v) => allowed.includes(v as string)))].slice(0, max)
+          : [];
+      const styles = pick(parsed.styles, STYLES, 2);
+      const colors = pick(parsed.colors, COLORS, 2);
+      let seasons = pick(parsed.seasons, SEASONS, 3);
+      // "Todo ano" vale para todas as estações e fica sozinha (regra do banco).
+      if (seasons.includes("all_year")) seasons = ["all_year"];
       if (
         typeof parsed.name !== "string" ||
         !CATEGORIES.includes(parsed.category as string) ||
-        !COLORS.includes(parsed.color as string) ||
-        !SEASONS.includes(parsed.season as string)
+        colors.length === 0 ||
+        seasons.length === 0
       ) {
         console.warn("Gemini retornou atributos fora do schema", parsed);
         return json({ result: null });
@@ -126,9 +133,9 @@ serve(async (req) => {
         result: {
           name: parsed.name.trim().slice(0, 80),
           category: parsed.category,
-          color: parsed.color,
+          colors,
           styles,
-          season: parsed.season,
+          seasons,
           // Giro desconhecido vira 0: melhor não girar do que girar errado.
           rotation: ROTATIONS.includes(String(parsed.rotation))
             ? Number(parsed.rotation)

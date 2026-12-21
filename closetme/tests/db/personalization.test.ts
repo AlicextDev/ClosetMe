@@ -9,8 +9,8 @@ const save = `select public.save_outfit($1, $2, $3::uuid[], $4) id`;
 
 beforeAll(async () => {
   t = await createTestDb();
-  const ins = `insert into public.garments (name, category, color, styles, season)
-    values ($1, $2, 'black', array['casual'], 'summer') returning id`;
+  const ins = `insert into public.garments (name, category, colors, styles, seasons)
+    values ($1, $2, array['black'], array['casual'], array['summer']) returning id`;
   top = (await t.as(A, ins, ["Camiseta", "top"])).rows[0].id;
   shoe = (await t.as(A, ins, ["Tênis", "shoes"])).rows[0].id;
 });

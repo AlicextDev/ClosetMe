@@ -11,7 +11,7 @@ Caminhos relativos à pasta `closetme/`.
 | RF02 | Login | `src/app/(auth)/sign-in.tsx`, `authService.ts` | ✅ |
 | RF03 | Cadastrar peça | `src/app/(app)/garment/new.tsx`, `features/wardrobe/components/GarmentForm.tsx` | ✅ |
 | RF04 | Foto da peça | `features/wardrobe/services/imageService.ts` (remoção de fundo + bucket privado) | ✅ |
-| RF05 | Características (categoria, cor, tamanho, estilo, estação) | `GarmentForm.tsx`; a IA sugere os valores (`supabase/functions/analyze-garment`) | ✅ |
+| RF05 | Características (categoria, até 3 cores, tamanho, estilos, estações) | `GarmentForm.tsx`; a IA sugere os valores (`supabase/functions/analyze-garment`) | ✅ |
 | RF06 | Visualizar guarda-roupa | `src/app/(app)/(tabs)/wardrobe.tsx`, `src/app/(app)/garment/[id].tsx` | ✅ |
 | RF07 | Pesquisar peças | `features/wardrobe/utils/garmentFilters.ts` (sem acentos, várias palavras) | ✅ |
 | RF08 | Filtrar por características | `garmentFilters.ts` + painel de filtros em `wardrobe.tsx` | ✅ |

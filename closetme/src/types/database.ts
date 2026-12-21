@@ -40,36 +40,36 @@ export type Database = {
       garments: {
         Row: {
           category: string;
-          color: string;
+          colors: string[];
           created_at: string;
           id: string;
           name: string;
           photo_path: string | null;
-          season: string;
+          seasons: string[];
           size: string | null;
           styles: string[];
           user_id: string;
         };
         Insert: {
           category: string;
-          color: string;
+          colors: string[];
           created_at?: string;
           id?: string;
           name: string;
           photo_path?: string | null;
-          season: string;
+          seasons: string[];
           size?: string | null;
           styles: string[];
           user_id?: string;
         };
         Update: {
           category?: string;
-          color?: string;
+          colors?: string[];
           created_at?: string;
           id?: string;
           name?: string;
           photo_path?: string | null;
-          season?: string;
+          seasons?: string[];
           size?: string | null;
           styles?: string[];
           user_id?: string;

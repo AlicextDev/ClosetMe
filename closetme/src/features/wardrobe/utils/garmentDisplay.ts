@@ -1,6 +1,7 @@
 import type { MaterialCommunityIcons } from "@expo/vector-icons";
 import type React from "react";
-import type { GarmentCategory } from "../../../types";
+import { COLORS, SEASONS } from "../../../constants";
+import type { Garment, GarmentCategory } from "../../../types";
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
 
@@ -26,3 +27,28 @@ export const CATEGORY_ORDER: Record<GarmentCategory, number> = {
   shoes: 4,
   accessory: 5,
 };
+
+/** Cores da peça por extenso, ex.: "Preta e branca". */
+export function colorsLabel(garment: Pick<Garment, "colors">): string {
+  return joinLabels(
+    garment.colors.map((c) => COLORS.find((x) => x.id === c)?.label ?? c),
+  );
+}
+
+/** Estações da peça por extenso, ex.: "Verão e meia-estação". */
+export function seasonsLabel(garment: Pick<Garment, "seasons">): string {
+  return joinLabels(
+    garment.seasons.map((s) => SEASONS.find((x) => x.id === s)?.label ?? s),
+  );
+}
+
+/** "A", "A e B", "A, B e C", com só a primeira letra maiúscula. */
+function joinLabels(labels: string[]): string {
+  if (labels.length === 0) return "";
+  const [first, ...rest] = labels;
+  const tail = rest.map((l) => l.toLowerCase());
+  const all = [first, ...tail];
+  return all.length === 1
+    ? first
+    : `${all.slice(0, -1).join(", ")} e ${all[all.length - 1]}`;
+}

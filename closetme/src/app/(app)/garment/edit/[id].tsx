@@ -47,9 +47,9 @@ export default function EditGarmentScreen() {
       initialValues={{
         name: garment.name,
         category: garment.category,
-        color: garment.color,
+        colors: garment.colors,
         styles: garment.styles,
-        season: garment.season,
+        seasons: garment.seasons,
         size: garment.size,
       }}
       initialPhotoUrl={garment.photoUrl}

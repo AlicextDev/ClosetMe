@@ -34,9 +34,11 @@ export interface Garment {
   id: string;
   name: string;
   category: GarmentCategory;
-  color: GarmentColor;
+  /** Uma a três cores; a primeira é a predominante. */
+  colors: GarmentColor[];
   styles: GarmentStyle[];
-  season: GarmentSeason;
+  /** Uma a três estações; "Todo ano" sempre sozinha. */
+  seasons: GarmentSeason[];
   /** Tamanho livre ("P", "M", "42", "Único"...); opcional. */
   size?: string;
   /** URL temporária (assinada) para exibir a foto; vazia se a peça não tiver foto. */

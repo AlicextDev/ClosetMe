@@ -80,4 +80,31 @@ describe("busca e filtros do guarda-roupa (RF07, RF08)", () => {
     ).toBe(3);
     expect(toggleValue(toggleValue(["a"], "b"), "a")).toEqual(["b"]);
   });
+
+  it("peça de várias cores e estações aparece por qualquer uma delas", () => {
+    const list = [
+      garment(
+        "Blusa listrada",
+        "top",
+        ["black", "white"],
+        ["casual"],
+        ["summer", "mid_season"],
+      ),
+    ];
+    const byColor = filterGarments(list, "", {
+      ...EMPTY_FILTERS,
+      colors: ["white"],
+    });
+    const bySeason = filterGarments(list, "", {
+      ...EMPTY_FILTERS,
+      seasons: ["mid_season"],
+    });
+    const other = filterGarments(list, "", {
+      ...EMPTY_FILTERS,
+      seasons: ["winter"],
+    });
+    expect(ids(byColor)).toEqual(["Blusa listrada"]);
+    expect(ids(bySeason)).toEqual(["Blusa listrada"]);
+    expect(ids(other)).toEqual([]);
+  });
 });

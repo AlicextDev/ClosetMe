@@ -23,7 +23,7 @@ describe("exclusão de conta (RF28)", () => {
   it("apaga em cascata todos os dados do usuário e preserva os dos outros", async () => {
     await t.as(
       A,
-      `insert into public.garments (name, category, color, styles, season) values ('X', 'top', 'black', array['casual'], 'summer')`,
+      `insert into public.garments (name, category, colors, styles, seasons) values ('X', 'top', array['black'], array['casual'], array['summer'])`,
     );
     await t.as(
       A,

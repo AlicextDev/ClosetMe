@@ -10,9 +10,10 @@ import { normalizeRotation, type PhotoRotation } from "../utils/photoRotation";
 export interface DetectedGarmentAttributes {
   name: string;
   category: GarmentCategory;
-  color: GarmentColor;
+  /** Uma ou duas cores, a predominante primeiro. */
+  colors: GarmentColor[];
   styles: GarmentStyle[];
-  season: GarmentSeason;
+  seasons: GarmentSeason[];
   /** Giro (sentido horário) que deixa a peça em pé. */
   rotation: PhotoRotation;
 }
@@ -38,7 +39,32 @@ export async function identifyGarmentFromImage(
     console.warn("[ClosetMe] Falha ao analisar a peça com IA:", error);
     return null;
   }
-  const result = data?.result;
+  const result = data?.result as
+    | (DetectedGarmentAttributes & {
+        color?: GarmentColor;
+        season?: GarmentSeason;
+      })
+    | null
+    | undefined;
   if (!result) return null;
-  return { ...result, rotation: normalizeRotation(result.rotation) };
+  // Aceita também a resposta antiga (color/season), caso a função no
+  // servidor ainda não tenha sido publicada de novo.
+  const colors = Array.isArray(result.colors)
+    ? result.colors
+    : result.color
+      ? [result.color]
+      : [];
+  const seasons = Array.isArray(result.seasons)
+    ? result.seasons
+    : result.season
+      ? [result.season]
+      : [];
+  return {
+    name: result.name,
+    category: result.category,
+    styles: result.styles ?? [],
+    colors: colors.slice(0, 3),
+    seasons,
+    rotation: normalizeRotation(result.rotation),
+  };
 }
