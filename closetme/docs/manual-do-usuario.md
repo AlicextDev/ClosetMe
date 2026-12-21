@@ -71,6 +71,7 @@ Na parte de baixo da tela ficam três abas:
    - deixa a peça em pé, mesmo que a foto tenha sido tirada de lado ou de cabeça para baixo;
    - sugere **categoria**, **cores**, **estilo** e **estações**.
 4. Confira as informações e corrija o que precisar:
+   - **Foto**: se a peça não ficou em pé, toque em **Girar** até ficar certa.
    - **Nome da peça**: por exemplo, "Camiseta básica".
    - **Categoria**: Parte de cima, Parte de baixo, Peça inteira, Calçado ou Acessório.
    - **Cores**: até 3. A primeira que você marcar é a principal (ex.: blusa preta com listras
@@ -85,8 +86,8 @@ Na parte de baixo da tela ficam três abas:
 > inteira: a foto não é recortada. O ajuste automático melhora fotos um pouco escuras, mas
 > sombras fortes continuam aparecendo. Quanto mais clara a foto, melhor a análise automática.
 >
-> A peça em pé vale para fotos novas. Para corrigir uma peça já cadastrada, abra a peça, toque
-> no **lápis** e escolha a foto de novo.
+> Para corrigir uma peça já cadastrada que está virada, abra a peça, toque no **lápis**, depois
+> em **Girar** e salve. Não precisa tirar outra foto.
 
 Se a análise automática não funcionar, o app avisa, e você pode preencher os campos à mão.
 

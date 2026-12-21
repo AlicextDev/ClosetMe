@@ -16,20 +16,26 @@ import {
   View,
 } from "react-native";
 
-/** Área da foto no cadastro/edição de peça: escolher, processar e remover. */
+/** Área da foto no cadastro/edição de peça: escolher, processar, girar e remover. */
 export function GarmentPhotoPicker({
   photoUri,
   processing,
   processingLabel,
+  rotating,
   onTakePhoto,
   onPickImage,
+  onRotate,
   onRemove,
 }: {
   photoUri: string | null;
   processing: boolean;
   processingLabel: string;
+  /** Giro em andamento: trava os botões da foto. */
+  rotating: boolean;
   onTakePhoto: () => void;
   onPickImage: () => void;
+  /** Gira 90° no sentido horário. */
+  onRotate: () => void;
   onRemove: () => void;
 }) {
   return (
@@ -47,7 +53,23 @@ export function GarmentPhotoPicker({
             contentFit="contain"
           />
           <Pressable
+            onPress={onRotate}
+            disabled={rotating}
+            style={styles.rotateButton}
+            accessibilityRole="button"
+            accessibilityLabel="Girar foto"
+            hitSlop={8}
+          >
+            {rotating ? (
+              <ActivityIndicator size="small" color={colors.text.primary} />
+            ) : (
+              <Feather name="rotate-cw" size={18} color={colors.text.primary} />
+            )}
+            <Text style={styles.actionText}>Girar</Text>
+          </Pressable>
+          <Pressable
             onPress={onRemove}
+            disabled={rotating}
             style={styles.removeButton}
             accessibilityRole="button"
             accessibilityLabel="Remover foto"
@@ -152,6 +174,20 @@ const styles = StyleSheet.create({
   preview: {
     width: "100%",
     height: "100%",
+  },
+  rotateButton: {
+    position: "absolute",
+    bottom: spacing.md,
+    right: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.borderRetro,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.full,
   },
   removeButton: {
     position: "absolute",

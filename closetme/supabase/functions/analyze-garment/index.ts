@@ -18,8 +18,17 @@ const COLORS = [
 ];
 const STYLES = ["casual", "elegant", "sporty", "minimalist", "creative"];
 const SEASONS = ["summer", "winter", "mid_season", "all_year"];
-/** Giro no sentido horário que deixa a peça em pé. */
-const ROTATIONS = ["0", "90", "180", "270"];
+/**
+ * Em que borda da foto está o topo da peça (gola, cós...) e o giro no sentido
+ * horário que o leva para cima. Perguntar o lado é mais confiável do que pedir
+ * os graus: o modelo só precisa localizar algo que está vendo.
+ */
+const ROTATION_BY_TOP_EDGE: Record<string, number> = {
+  up: 0,
+  left: 90,
+  down: 180,
+  right: 270,
+};
 const GEMINI_MODELS = [
   "gemini-3.5-flash-lite",
   "gemini-3.6-flash",
@@ -51,11 +60,15 @@ serve(async (req) => {
               'nome em português (curto e descritivo, ex: "Saia rosa floral") e os códigos ' +
               "exatos do schema para categoria, cores (1 ou 2, a predominante primeiro), estilos (1 ou 2) " +
               "e estações (as que combinam com a peça; use só \"all_year\" se servir o ano todo). " +
-              "A foto pode ter sido tirada com a peça no chão e o celular em qualquer posição. " +
-              "Em rotation, diga quantos graus girar a foto no sentido horário para a peça " +
-              "ficar em pé, como vestida por alguém de pé: gola ou alças para cima nas peças " +
-              "de cima e inteiras, cintura para cima nas de baixo, sola para baixo nos calçados. " +
-              'Se já estiver em pé, ou se não der para saber (ex.: cinto, bolsa), responda "0".',
+              "A foto pode ter sido tirada com a peça no chão e o celular em qualquer posição: " +
+              "não suponha que ela está em pé. Primeiro, em topEvidence, descreva em uma frase " +
+              "onde estão, na foto, as partes que mostram o topo da peça. Partes de cima e peças " +
+              "inteiras: gola, alças e ombros. Partes de baixo: cós, passantes de cinto, botão, " +
+              "zíper e etiqueta interna ficam no topo; a barra fica embaixo, mesmo que a barra " +
+              "seja mais larga ou mais reta que o cós. Calçados: a abertura do pé fica no topo e a " +
+              "sola embaixo. Depois, em topEdge, diga para qual borda da foto esse topo aponta: " +
+              "up (cima), down (baixo), left (esquerda) ou right (direita). " +
+              "Se não der para saber (ex.: cinto), use up.",
           },
         ],
       },
@@ -70,9 +83,16 @@ serve(async (req) => {
           colors: { type: "ARRAY", items: { type: "STRING", enum: COLORS } },
           styles: { type: "ARRAY", items: { type: "STRING", enum: STYLES } },
           seasons: { type: "ARRAY", items: { type: "STRING", enum: SEASONS } },
-          rotation: { type: "STRING", enum: ROTATIONS },
+          topEvidence: { type: "STRING" },
+          topEdge: { type: "STRING", enum: Object.keys(ROTATION_BY_TOP_EDGE) },
         },
-        required: ["name", "category", "colors", "styles", "seasons", "rotation"],
+        required: [
+          "name", "category", "colors", "styles", "seasons", "topEvidence", "topEdge",
+        ],
+        // A evidência vem antes da resposta: o modelo olha a peça e só então decide.
+        propertyOrdering: [
+          "name", "category", "colors", "styles", "seasons", "topEvidence", "topEdge",
+        ],
       },
     },
   });
@@ -136,10 +156,8 @@ serve(async (req) => {
           colors,
           styles,
           seasons,
-          // Giro desconhecido vira 0: melhor não girar do que girar errado.
-          rotation: ROTATIONS.includes(String(parsed.rotation))
-            ? Number(parsed.rotation)
-            : 0,
+          // Lado desconhecido vira 0: melhor não girar do que girar errado.
+          rotation: ROTATION_BY_TOP_EDGE[String(parsed.topEdge)] ?? 0,
         },
       });
     } catch (err) {

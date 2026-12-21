@@ -42,7 +42,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       "Toque em Salvar peça.",
     ],
     tips: [
-      "Fotografe a peça esticada, sobre uma superfície lisa e com boa luz. Pode ser de qualquer lado: o app deixa a peça em pé sozinho.",
+      "Fotografe a peça esticada, sobre uma superfície lisa e com boa luz. O app tenta deixar a peça em pé sozinho; se errar, toque em Girar.",
       "Enquadre a peça inteira: a foto não é recortada.",
       "Uma peça pode ter mais de um estilo (ex.: Casual e Elegante), até 3 cores (a primeira é a principal) e mais de uma estação.",
       "Se a análise automática falhar, é só preencher os campos à mão.",
