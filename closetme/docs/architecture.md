@@ -24,7 +24,7 @@ O ClosetMe adota uma arquitetura modular que separa claramente rotas, regras de 
 * **`src/constants/`**: Categorias, cores, estilos e regras de recomendação.
 
 * **`supabase/migrations/`**: Esquema do banco em SQL (tabelas, regras RLS, funções e bucket de fotos).
-* **`supabase/functions/`**: Edge Functions: IA (`analyze-garment`, que também diz quanto girar a foto, e `remove-garment-background`, que tira o fundo com a Poof e melhora a luz com o Cloudinary) provador virtual (`virtual-try-on`) e exclusão de conta (`delete-account`).
+* **`supabase/functions/`**: Edge Functions: IA (`analyze-garment`, que também diz quanto girar a foto, e `remove-garment-background`, que tira o fundo com a Poof e melhora a luz com o Cloudinary) e exclusão de conta (`delete-account`).
 
 ---
 
@@ -58,17 +58,14 @@ segunda às 9h quando "Looks da semana" está ligado nas preferências; tocar ne
 
 ### Provador virtual (RF20–RF24)
 
-Dois modos na tela `/tryon`:
+A tela `/tryon` coloca as fotos das peças (já sem fundo) sobre uma foto do usuário, que arrasta,
+redimensiona e gira cada peça (`OverlayCanvas`, com Reanimated e Gesture Handler). Funciona com
+qualquer categoria, sem custo e sem limite. A foto pessoal **não sai do aparelho**: não é enviada
+nem guardada, então não há consentimento a registrar no banco.
 
-* **Com IA:** a Edge Function `virtual-try-on` confere o consentimento e a cota diária
-  (`consume_try_on_quota`, 5 por dia), põe a foto da peça sobre fundo branco e chama o modelo
-  aberto **IDM-VTON** no Hugging Face (Space `yisol/IDM-VTON`, GPU gratuita; licença não
-  comercial). Veste peças de cima e leva cerca de 30 s.
-* **Sem IA:** as fotos das peças (já sem fundo) ficam sobre a foto do usuário, que arrasta e
-  redimensiona. Funciona com qualquer peça, sem custo e sem a foto sair do aparelho.
-
-Privacidade (RNF14 / LGPD): o consentimento fica em `user_preferences.try_on_consent_at` e pode ser
-retirado nas Preferências. A foto pessoal e o resultado **não são guardados** pelo ClosetMe.
+O modo com IA (modelo IDM-VTON no Hugging Face) foi retirado em dezembro de 2026: só vestia peças
+de cima. A migração `20261222000000_remove_ai_try_on.sql` apaga a autorização e a cota que ele
+usava.
 
 ---
 

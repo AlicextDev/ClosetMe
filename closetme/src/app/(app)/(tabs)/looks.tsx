@@ -221,7 +221,7 @@ export default function LooksScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.weeklyTitle}>Provador virtual</Text>
               <Text style={styles.weeklySubtitle}>
-                Veja as peças em você, com ou sem IA.
+                Monte o look sobre uma foto sua.
               </Text>
             </View>
             <Feather

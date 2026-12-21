@@ -27,9 +27,9 @@ Caminhos relativos à pasta `closetme/`.
 | RF18 | Visualizar looks salvos | `src/app/(app)/outfit/saved.tsx` | ✅ |
 | RF19 | Ocasiões personalizadas | `src/app/(app)/settings/occasions.tsx`, tabela `custom_occasions` | ✅ |
 | RF20 | Usar provador virtual | `src/app/(app)/tryon.tsx` | ✅ |
-| RF21 | Selecionar peças para o provador | `tryon.tsx` (1 peça de cima com IA; várias sem IA) | ✅ |
+| RF21 | Selecionar peças para o provador | `tryon.tsx` (qualquer peça, várias ao mesmo tempo, escolhidas pela foto) | ✅ |
 | RF22 | Selecionar imagem própria | `tryon.tsx` (câmera ou galeria, recorte 3:4) | ✅ |
-| RF23 | Gerar representação do usuário | Com IA: `supabase/functions/virtual-try-on` (IDM-VTON). Sem IA: `features/tryon/components/OverlayCanvas.tsx` | ✅ |
+| RF23 | Gerar representação do usuário | `features/tryon/components/OverlayCanvas.tsx`: as peças sobre a foto, com arrastar, pinça e giro | ✅ |
 | RF24 | Visualizar resultado | `tryon.tsx` | ✅ |
 | RF25 | Looks semanais + notificação | `features/outfits/services/weeklyLooksService.ts`, `src/app/(app)/outfit/weekly.tsx`, `features/notifications/weeklyNotification.ts` | ✅ |
 | RF26 | Excluir look salvo | `saved.tsx` | ✅ |
@@ -48,12 +48,12 @@ Caminhos relativos à pasta `closetme/`.
 | RNF06 | Adaptável a tamanhos de tela | Layouts em largura percentual com `maxWidth: 500`; grade de 2 colunas. |
 | RNF07 | Padrão visual consistente | Design tokens em `src/theme/`; componentes `Button`, `Chip`, `Input`, `ScreenHeader`, `TartanCard`. |
 | RNF08 | Disponibilidade de 99% | Depende do Supabase (o plano gratuito pausa projetos após 1 semana sem uso). |
-| RNF09 | Provador em até 30 s | Com IA: ≈ 24 s nos testes, tempo mostrado ao usuário e registrado; sujeito à fila da GPU gratuita (limite de 120 s). Sem IA: instantâneo. Veja [desempenho.md](desempenho.md). |
+| RNF09 | Provador em até 30 s | Instantâneo: o provador monta o look no próprio celular, sem servidor. Veja [desempenho.md](desempenho.md). |
 | RNF10 | Integridade dos dados | Restrições `check` no banco; operações compostas em transação (`save_outfit`, `delete_garment`); cascata ao excluir usuário. |
 | RNF11 | Uso sem treinamento | Ajuda On-line no app (`src/app/(app)/help.tsx`, botão **?** nas telas), textos de ajuda e mensagens de estado vazio; [Manual do Usuário](manual-do-usuario.md). |
 | RNF12 | Informações organizadas e legíveis | Cartões com nome, cor, tamanho e estação; contador de resultados na busca. |
-| RNF13 | LGPD | Consentimento explícito, exclusão completa da conta, dados mínimos (a foto pessoal não é armazenada). |
-| RNF14 | Consentimento para a imagem | Pedido no primeiro uso do provador; registrado em `user_preferences.try_on_consent_at`; revogável nas Preferências; a foto só vai ao serviço do provador. |
+| RNF13 | LGPD | Exclusão completa da conta e dados mínimos: a foto pessoal do provador não sai do celular. |
+| RNF14 | Consentimento para a imagem | A foto pessoal fica só no celular (não é enviada nem guardada), então não há uso da imagem a autorizar. O aviso aparece na tela do provador. |
 
 ## Documentação do produto
 
@@ -66,7 +66,7 @@ Caminhos relativos à pasta `closetme/`.
 
 ## Limitações conhecidas
 
-* **Provador com IA:** usa uma GPU gratuita e compartilhada do Hugging Face (cota diária); pode haver fila
-  ou indisponibilidade. Veste apenas peças de cima. Licença do modelo IDM-VTON não comercial.
+* **Provador:** é manual (a pessoa posiciona as peças sobre a foto). O modo com IA foi retirado
+  porque o modelo gratuito disponível (IDM-VTON) só vestia peças de cima.
 * **Notificação semanal:** é local (agendada no aparelho); não funciona na versão web.
 * **Looks da semana:** são recalculados ao abrir a tela; se o guarda-roupa mudar no meio da semana, os looks mudam.

@@ -152,7 +152,6 @@ export type Database = {
           avoided_colors: string[];
           favorite_colors: string[];
           favorite_styles: string[];
-          try_on_consent_at: string | null;
           updated_at: string;
           user_id: string;
           weekly_suggestions: boolean;
@@ -161,7 +160,6 @@ export type Database = {
           avoided_colors?: string[];
           favorite_colors?: string[];
           favorite_styles?: string[];
-          try_on_consent_at?: string | null;
           updated_at?: string;
           user_id?: string;
           weekly_suggestions?: boolean;
@@ -170,7 +168,6 @@ export type Database = {
           avoided_colors?: string[];
           favorite_colors?: string[];
           favorite_styles?: string[];
-          try_on_consent_at?: string | null;
           updated_at?: string;
           user_id?: string;
           weekly_suggestions?: boolean;
@@ -183,10 +180,6 @@ export type Database = {
     };
     Functions: {
       consume_ai_quota: {
-        Args: { p_limit?: number };
-        Returns: boolean;
-      };
-      consume_try_on_quota: {
         Args: { p_limit?: number };
         Returns: boolean;
       };

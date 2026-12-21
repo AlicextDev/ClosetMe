@@ -173,41 +173,21 @@ permissão para mostrar notificações. O aviso não existe na versão para nave
 
 ## 7. Provador virtual
 
-O provador mostra como as peças ficam em você. Há dois modos:
+O provador mostra como as peças ficam em você: você coloca as fotos das peças sobre uma foto sua
+e ajusta cada uma. Vale qualquer peça (de cima, de baixo, inteira, calçado e acessório), várias
+ao mesmo tempo, sem limite de uso. A sua foto fica só no celular.
 
-| | **Com IA** | **Sem IA** |
-| --- | --- | --- |
-| Como funciona | Gera uma foto realista de você vestindo a peça. | Coloca as fotos das peças por cima da sua foto. |
-| Peças | Uma peça de **parte de cima** por vez. | Qualquer peça, várias ao mesmo tempo. |
-| Tempo | Cerca de 30 segundos. | Na hora. |
-| Limite | 5 provas por dia. | Sem limite. |
-| Sua foto | Enviada ao serviço de IA só para gerar o resultado. | Não sai do celular. |
-
-### Primeira vez: autorização de uso da imagem
-
-Antes do primeiro uso, o app explica como a sua foto é usada e pede a sua autorização. Toque em
-**Autorizo o uso da minha imagem** para continuar. Sem a autorização, o provador não funciona.
-Você pode retirá-la quando quiser, em **Perfil > Preferências**.
-
-### Passo a passo
-
-1. Na aba **Looks**, toque em **Provador virtual** (ou em **Provar este look** numa sugestão).
+1. Na aba **Looks**, toque em **Provador virtual**. Numa sugestão, toque em **Provar este look**:
+   as peças do look já entram selecionadas.
 2. Escolha uma foto sua pela **Câmera** ou pela **Galeria**:
    - de frente, com boa luz;
-   - de corpo inteiro ou da cintura para cima;
+   - de corpo inteiro;
    - de preferência com roupa justa e fundo simples.
-3. Escolha o modo:
-   - **Com IA:** toque na peça de cima que quer provar e depois em **Provar com IA**. Aguarde o
-     resultado; enquanto isso, a tela mostra as etapas e os segundos. O resultado aparece num
-     comparador: arraste a alça para os lados para ver a foto original e a foto com a peça.
-     Para tentar outra peça, escolha-a e toque em **Provar de novo**.
-   - **Sem IA:** marque as peças na lista. Arraste cada peça até o lugar certo. Faça pinça com
-     dois dedos para mudar o tamanho e gire os dedos para girar a peça. Também dá para tocar
-     numa peça e usar os botões de diminuir, aumentar, girar e voltar ao lugar.
-4. Para usar outra foto, toque em **Trocar foto**.
-
-> O serviço de IA é gratuito e compartilhado com outras pessoas. Em horários de muito uso ele
-> pode demorar ou ficar indisponível. Nesse caso, tente mais tarde ou use o modo **Sem IA**.
+3. Em **Peças no look**, toque nas fotos das peças para colocar ou tirar do look.
+4. Arraste cada peça até o lugar certo. Faça pinça com dois dedos para mudar o tamanho e gire os
+   dedos para girar a peça. Também dá para tocar numa peça e usar os botões de diminuir,
+   aumentar, girar e voltar ao lugar.
+5. Para usar outra foto, toque em **Trocar foto**.
 
 ---
 
@@ -222,9 +202,6 @@ Você pode retirá-la quando quiser, em **Perfil > Preferências**.
 3. Toque em **Salvar preferências**.
 
 Uma cor não pode ser favorita e evitada ao mesmo tempo.
-
-Nesta tela também aparece se o **uso da imagem no provador** está autorizado. Toque em
-**Retirar** para cancelar a autorização.
 
 ---
 
@@ -267,11 +244,8 @@ ocasiões e preferências. Não é possível desfazer.
 
 - Só você vê as suas peças, fotos e looks.
 - As fotos das peças ficam guardadas de forma privada e só aparecem para você.
-- A foto pessoal do provador:
-  - só é usada com a sua autorização;
-  - no modo **Sem IA**, não sai do celular;
-  - no modo **Com IA**, é enviada ao serviço que gera a imagem apenas para criar o resultado;
-  - não é guardada pelo ClosetMe, nem o resultado.
+- A foto pessoal do provador fica só no seu celular: não é enviada a nenhum serviço nem guardada
+  pelo ClosetMe.
 - Você pode excluir a conta e todos os dados a qualquer momento.
 
 ---
@@ -287,6 +261,4 @@ ocasiões e preferências. Não é possível desfazer.
 | "Faltam peças no estilo..." | Cadastre as peças que faltam nesse estilo ou escolha outro estilo. |
 | A lista de looks da semana está vazia | Você precisa de calçados e de partes de cima e de baixo (ou peças inteiras) cadastradas. |
 | Não recebo o aviso de segunda | Veja se o aviso está ligado em **Preferências** e se as notificações do ClosetMe estão liberadas no celular. |
-| O provador com IA diz que o limite acabou | São 5 provas por dia. Use o modo **Sem IA** ou tente amanhã. |
-| O provador com IA diz que o serviço está ocupado | O serviço gratuito está com muita procura. Tente em alguns minutos ou use o modo **Sem IA**. |
-| O resultado do provador ficou estranho | Use uma foto de frente, com boa luz e roupa justa, e uma foto da peça bem nítida. |
+| A peça fica com um quadrado em volta no provador | A remoção de fundo falhou naquela foto. Abra a peça, toque no **lápis** e escolha a foto de novo. |

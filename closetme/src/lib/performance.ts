@@ -1,7 +1,7 @@
 /**
- * Medições de desempenho (RNF04: abertura em até 2 s; RNF09: provador em
- * até 30 s). Os resultados aparecem no terminal do Expo (console) e podem
- * ser lidos com getPerformanceReport().
+ * Medições de desempenho (RNF04: abertura em até 2 s). Os resultados
+ * aparecem no terminal do Expo (console) e podem ser lidos com
+ * getPerformanceReport().
  *
  * Este módulo é importado primeiro no layout raiz, então JS_START marca o
  * momento em que o código do app começou a rodar. O tempo nativo antes disso
@@ -11,7 +11,6 @@
 const JS_START = Date.now();
 
 export const STARTUP_TARGET_MS = 2000;
-export const TRY_ON_TARGET_MS = 30_000;
 
 interface Measurement {
   label: string;

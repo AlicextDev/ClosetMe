@@ -106,15 +106,13 @@ export const HELP_TOPICS: HelpTopic[] = [
     summary: "Veja como as peças ficam em você antes de se vestir.",
     steps: [
       "Na aba Looks, toque em Provador virtual (ou em Provar este look numa sugestão).",
-      "Na primeira vez, leia e aceite a autorização de uso da sua imagem.",
-      "Escolha uma foto sua: de frente, com boa luz, corpo inteiro ou da cintura para cima.",
-      "Com IA: escolha uma peça de cima e toque em Provar com IA. Aguarde cerca de 30 segundos; as etapas aparecem na tela. No resultado, arraste a alça para comparar com a foto original.",
-      "Sem IA: marque as peças e arraste cada uma até o lugar certo. Faça pinça para mudar o tamanho e gire com dois dedos, ou toque na peça e use os botões de tamanho, giro e voltar ao lugar.",
+      "Escolha uma foto sua: de frente, corpo inteiro e com boa luz.",
+      "Toque nas fotos das peças para colocar ou tirar do look. Vale qualquer peça: de cima, de baixo, inteira, calçado e acessório.",
+      "Arraste cada peça até o lugar certo. Faça pinça para mudar o tamanho e gire com dois dedos, ou toque na peça e use os botões de tamanho, giro e voltar ao lugar.",
     ],
     tips: [
-      "O modo com IA veste só peças de cima e permite 5 provas por dia.",
-      "O serviço de IA é gratuito e compartilhado; se estiver ocupado, tente mais tarde ou use o modo sem IA.",
-      "Sua foto e o resultado não são guardados pelo ClosetMe.",
+      "Em Provar este look, as peças do look já entram selecionadas.",
+      "Sua foto fica só no seu celular: não é enviada nem guardada pelo ClosetMe.",
     ],
   },
   {
@@ -131,7 +129,6 @@ export const HELP_TOPICS: HelpTopic[] = [
     tips: [
       "Uma cor não pode ser favorita e evitada ao mesmo tempo.",
       "Cores evitadas só entram num look quando não há outra opção.",
-      "Aqui também dá para retirar a autorização de uso da imagem do provador.",
     ],
   },
   {
@@ -173,7 +170,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     steps: [
       "Só você vê suas peças, fotos e looks.",
       "As fotos das peças ficam guardadas de forma privada.",
-      "A foto pessoal do provador não é guardada e só é usada com a sua autorização.",
+      "A foto pessoal do provador fica só no seu celular: não é enviada nem guardada.",
       "Você pode excluir a conta e todos os dados a qualquer momento.",
     ],
   },

@@ -11,10 +11,6 @@ import {
   savePreferences,
 } from "@/features/profile/services/preferencesService";
 import { syncWeeklyNotification } from "@/features/notifications/weeklyNotification";
-import {
-  getTryOnConsent,
-  setTryOnConsent,
-} from "@/features/tryon/services/tryOnService";
 import { toggleValue } from "@/features/wardrobe/utils/garmentFilters";
 import { colors, radii, spacing, typography } from "@/theme";
 import type { GarmentColor, UserPreferences } from "@/types";
@@ -36,13 +32,9 @@ export default function PreferencesScreen() {
   const [prefs, setPrefs] = useState<UserPreferences>(DEFAULT_PREFERENCES);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [tryOnConsent, setTryOnConsentState] = useState<Date | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    getTryOnConsent(user.uid)
-      .then(setTryOnConsentState)
-      .catch(() => {});
     getPreferences(user.uid)
       .then(setPrefs)
       .catch((err) => {
@@ -67,16 +59,6 @@ export default function PreferencesScreen() {
       avoidedColors: toggleValue(p.avoidedColors, color),
       favoriteColors: p.favoriteColors.filter((c) => c !== color),
     }));
-  }
-
-  async function handleRevokeConsent() {
-    if (!user) return;
-    try {
-      await setTryOnConsent(user.uid, false);
-      setTryOnConsentState(null);
-    } catch {
-      showAlert("Erro", "Não foi possível retirar a autorização.");
-    }
   }
 
   async function handleSave() {
@@ -176,28 +158,6 @@ export default function PreferencesScreen() {
               />
             </View>
 
-            <View style={[styles.switchRow, { marginTop: spacing.md }]}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.switchTitle}>
-                  Uso da imagem no provador
-                </Text>
-                <Text style={styles.switchHelp}>
-                  {tryOnConsent
-                    ? `Autorizado em ${tryOnConsent.toLocaleDateString("pt-BR")}.`
-                    : "Não autorizado. O provador pede a autorização no primeiro uso."}
-                </Text>
-              </View>
-              {tryOnConsent ? (
-                <Text
-                  style={styles.revoke}
-                  onPress={handleRevokeConsent}
-                  accessibilityRole="button"
-                >
-                  Retirar
-                </Text>
-              ) : null}
-            </View>
-
             <Button
               title="Salvar preferências"
               onPress={handleSave}
@@ -255,12 +215,6 @@ const styles = StyleSheet.create({
     ...typography.scale.caption,
     color: colors.text.secondary,
     marginTop: 2,
-  },
-  revoke: {
-    ...typography.scale.small,
-    color: colors.semantic.error.text,
-    textDecorationLine: "underline",
-    padding: spacing.sm,
   },
   save: { marginTop: spacing.xl },
 });

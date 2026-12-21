@@ -32,7 +32,6 @@ cartão de crédito.
 | Chave do **Google Gemini** | Analisar a foto da peça (categoria, cor, estilo) | [aistudio.google.com](https://aistudio.google.com/apikey) |
 | Chave do **Poof** | Remover o fundo das fotos | [poof.bg](https://www.poof.bg) |
 | Conta no **Cloudinary** (grátis) | Melhorar luz e nitidez das fotos das peças | [cloudinary.com](https://cloudinary.com) |
-| Conta no **Hugging Face** (opcional) | Mais provas por dia no provador com IA | [huggingface.co](https://huggingface.co) |
 | Celular Android ou iPhone com o app **Expo Go** | Usar o ClosetMe | Play Store ou App Store |
 
 O celular e o computador precisam estar na **mesma rede Wi-Fi**.
@@ -112,22 +111,18 @@ As chaves ficam guardadas no servidor, nunca dentro do app.
 | `CLOUDINARY_CLOUD_NAME` | *Cloud name* da conta do Cloudinary | Não. Sem os três dados do Cloudinary, as fotos ficam sem o ajuste de luz |
 | `CLOUDINARY_API_KEY` | *API Key* do Cloudinary | Junto com o de cima |
 | `CLOUDINARY_API_SECRET` | *API Secret* do Cloudinary | Junto com o de cima |
-| `HF_TOKEN` | Token de leitura (**Read**) do Hugging Face | Não. Sem ele, o provador com IA funciona com uma cota diária menor |
 
 Para criar a chave do Cloudinary: no painel, abra **Settings > API Keys**, clique em
 **Generate New API Key**, dê o nome **ClosetMe**, escolha o papel **Master Admin** e o uso
 **Standard Development**. O *Cloud name* aparece na mesma tela. A foto passa pelo Cloudinary só
 durante o ajuste e é apagada logo em seguida.
 
-Para criar o token do Hugging Face: entre em **huggingface.co/settings/tokens**, clique em
-**Create new token**, escolha o tipo **Read** e copie o valor (começa com `hf_`).
-
 ---
 
 ## 7. Publicar as funções do servidor
 
 As funções do servidor fazem as tarefas que usam chaves secretas (análise de foto, remoção de
-fundo, provador virtual e exclusão de conta).
+fundo e exclusão de conta).
 
 1. No painel do Supabase, abra **Account > Access Tokens** e gere um token.
 2. No terminal, dentro da pasta `closetme`, rode:
@@ -143,16 +138,15 @@ fundo, provador virtual e exclusão de conta).
    npx supabase link --project-ref <id-do-projeto>
    ```
 
-4. Publique as quatro funções:
+4. Publique as três funções:
 
    ```bash
    npx supabase functions deploy analyze-garment
    npx supabase functions deploy remove-garment-background
    npx supabase functions deploy delete-account
-   npx supabase functions deploy virtual-try-on
    ```
 
-5. Em **Edge Functions**, confira se as quatro aparecem na lista.
+5. Em **Edge Functions**, confira se as três aparecem na lista.
 
 ---
 
@@ -206,7 +200,7 @@ Faça este roteiro rápido no app:
 - [ ] Cadastrar uma parte de cima, uma de baixo e um calçado, e pedir um look na aba **Looks**.
 - [ ] Salvar o look e vê-lo no coração da aba **Looks**.
 - [ ] Abrir **Looks da semana**.
-- [ ] Abrir o **Provador virtual**, autorizar o uso da imagem e testar o modo **Sem IA** e o **Com IA**.
+- [ ] Abrir o **Provador virtual**, escolher uma foto sua e colocar algumas peças sobre ela.
 - [ ] Salvar **Preferências** e criar uma ocasião em **Minhas ocasiões**.
 
 Para quem desenvolve: `npm test` roda os testes automatizados (veja o [README](../README.md)).
@@ -223,7 +217,6 @@ Para quem desenvolve: `npm test` roda os testes automatizados (veja o [README](.
 | A foto da peça não é analisada | Confira o segredo `GEMINI_API_KEY` e se a função `analyze-garment` foi publicada. |
 | O fundo da foto não é removido | Confira o segredo `POOF_API_KEY` e a função `remove-garment-background`. |
 | A foto fica sem ajuste de luz | Confira os três segredos `CLOUDINARY_*` e publique de novo a função `remove-garment-background`. |
-| O provador com IA dá erro | Confira se a função `virtual-try-on` foi publicada. O serviço do Hugging Face é gratuito e às vezes fica ocupado: tente de novo depois. |
 | O celular não abre o app pelo QR code | Celular e computador precisam estar na mesma rede Wi-Fi. Se não der, rode `npx expo start --tunnel`. |
 | `npx supabase link` dá erro de permissão | O login foi feito com outra conta. Gere o token na conta dona do projeto e rode `npx supabase login` de novo. |
 | O projeto parou de responder depois de alguns dias | Projetos gratuitos são pausados após 1 semana sem uso. Clique em **Restore** no painel. |

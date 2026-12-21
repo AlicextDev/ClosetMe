@@ -245,7 +245,7 @@ const TOOLS = [
 ] as const;
 
 /**
- * Provador sem IA: as fotos das peças (já sem fundo) ficam sobre a foto do
+ * Provador: as fotos das peças (já sem fundo) ficam sobre a foto do
  * usuário. Arraste para posicionar, faça pinça para mudar o tamanho e gire
  * com dois dedos; os botões fazem o mesmo para quem não usa gestos.
  * A foto pessoal não sai do aparelho.
@@ -360,7 +360,12 @@ const styles = StyleSheet.create({
     borderColor: colors.accent.default,
     borderRadius: radii.md,
   },
-  garmentImage: { width: "100%", height: "100%" },
+  // Sem o fundo lilás padrão do Photo: a peça sem fundo fica só a peça.
+  garmentImage: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: "transparent",
+  },
   toolbar: {
     flexDirection: "row",
     alignItems: "center",
