@@ -170,6 +170,22 @@ Por padrão, o Supabase pede que cada pessoa confirme o e-mail antes do primeiro
 servidor de e-mail gratuito envia poucos e-mails por hora. Para testes, dá para desligar em
 **Authentication > Sign In / Providers > Email > Confirm email**.
 
+### Senha mínima e recuperação de senha
+
+1. Em **Authentication > Sign In / Providers > Email**, ajuste **Minimum password length** para
+   **8**, o mesmo mínimo que o app exige.
+2. Em **Authentication > Emails > Reset Password**, troque o texto do e-mail para incluir o
+   código de 6 dígitos que o app pede em **Esqueci minha senha**. Por exemplo:
+
+   ```html
+   <h2>ClosetMe: trocar senha</h2>
+   <p>Use este código no app para criar uma senha nova:</p>
+   <p style="font-size: 24px; font-weight: bold">{{ .Token }}</p>
+   <p>Se não foi você, ignore este e-mail.</p>
+   ```
+
+   Sem o `{{ .Token }}`, o e-mail chega só com um link, e o app não tem como usá-lo.
+
 ---
 
 ## 9. Conferir se está tudo certo
