@@ -38,7 +38,7 @@ type Step = "email" | "code";
 
 /**
  * Recuperação de senha em duas etapas, sem depender de links: o e-mail traz
- * um código de 6 dígitos, que o app confere antes de gravar a senha nova.
+ * um código numérico (6 a 10 dígitos, conforme o projeto Supabase), que o app confere antes de gravar a senha nova.
  */
 export default function ForgotPasswordScreen() {
   const params = useLocalSearchParams<{ email?: string }>();
@@ -174,7 +174,7 @@ export default function ForgotPasswordScreen() {
                   </Text>
                   <Input
                     label="Código"
-                    placeholder="123456"
+                    placeholder="Código do e-mail"
                     value={code}
                     onChangeText={setCode}
                     keyboardType="number-pad"

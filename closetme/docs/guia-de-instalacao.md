@@ -175,7 +175,7 @@ servidor de e-mail gratuito envia poucos e-mails por hora. Para testes, dá para
 1. Em **Authentication > Sign In / Providers > Email**, ajuste **Minimum password length** para
    **8**, o mesmo mínimo que o app exige.
 2. Em **Authentication > Emails > Reset Password**, troque o texto do e-mail para incluir o
-   código de 6 dígitos que o app pede em **Esqueci minha senha**. Por exemplo:
+   código numérico (`{{ .Token }}`) que o app pede em **Esqueci minha senha**. Por exemplo:
 
    ```html
    <h2>ClosetMe: trocar senha</h2>

@@ -1,4 +1,5 @@
 import { SignedUrlCache } from "@/lib/photoCache";
+import { invokeWithRetry } from "@/lib/functions";
 import { GARMENT_PHOTOS_BUCKET, supabase } from "@/lib/supabase";
 import { decode } from "base64-arraybuffer";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -24,9 +25,9 @@ const signedUrls = new SignedUrlCache(
 );
 
 async function removeBackground(image: ImagePayload): Promise<string | null> {
-  const { data, error } = await supabase.functions.invoke<{
+  const { data, error } = await invokeWithRetry<{
     result: ImagePayload | null;
-  }>("remove-garment-background", { body: image });
+  }>("remove-garment-background", { ...image });
 
   if (error || !data?.result) {
     if (error) console.warn("[ClosetMe] Falha ao remover o fundo da foto:", error);
