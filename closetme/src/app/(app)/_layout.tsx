@@ -97,6 +97,11 @@ export default function AppLayout() {
         }}
       />
       <Stack.Screen
+        name="photo-guide"
+        // Modal: abre por cima do cadastro, que também é modal.
+        options={{ presentation: "modal", headerShown: false }}
+      />
+      <Stack.Screen
         name="tryon"
         options={{
           headerShown: false,

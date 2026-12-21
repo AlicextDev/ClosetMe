@@ -86,6 +86,13 @@ Na parte de baixo da tela ficam três abas:
 > inteira: a foto não é recortada. O ajuste automático melhora fotos um pouco escuras, mas
 > sombras fortes continuam aparecendo. Quanto mais clara a foto, melhor a análise automática.
 >
+> **Como evitar sombras:** na tela da peça, toque em **Como tirar uma boa foto** para ver o
+> tutorial ilustrado (também está em **Perfil > Ajuda > Cadastrar uma peça**). Em resumo:
+> 1. use a luz do dia, vindo de lado, sem flash;
+> 2. confira na tela se o celular ou a sua mão não faz sombra na peça;
+> 3. estique a peça num fundo liso, de cor diferente dela;
+> 4. mostre a peça inteira, com o celular reto.
+>
 > Para corrigir uma peça já cadastrada que está virada, abra a peça, toque no **lápis**, depois
 > em **Girar** e salve. Não precisa tirar outra foto.
 
