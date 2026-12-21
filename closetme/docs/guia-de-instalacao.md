@@ -31,6 +31,7 @@ cartão de crédito.
 | Conta no **Supabase** | Login, banco de dados, fotos e funções do servidor | [supabase.com](https://supabase.com) |
 | Chave do **Google Gemini** | Analisar a foto da peça (categoria, cor, estilo) | [aistudio.google.com](https://aistudio.google.com/apikey) |
 | Chave do **Poof** | Remover o fundo das fotos | [poof.bg](https://www.poof.bg) |
+| Conta no **Cloudinary** (grátis) | Melhorar luz e nitidez das fotos das peças | [cloudinary.com](https://cloudinary.com) |
 | Conta no **Hugging Face** (opcional) | Mais provas por dia no provador com IA | [huggingface.co](https://huggingface.co) |
 | Celular Android ou iPhone com o app **Expo Go** | Usar o ClosetMe | Play Store ou App Store |
 
@@ -108,7 +109,15 @@ As chaves ficam guardadas no servidor, nunca dentro do app.
 | --- | --- | --- |
 | `GEMINI_API_KEY` | Chave do Google Gemini | Sim, para a análise automática da foto |
 | `POOF_API_KEY` | Chave do Poof | Sim, para remover o fundo das fotos |
+| `CLOUDINARY_CLOUD_NAME` | *Cloud name* da conta do Cloudinary | Não. Sem os três dados do Cloudinary, as fotos ficam sem o ajuste de luz |
+| `CLOUDINARY_API_KEY` | *API Key* do Cloudinary | Junto com o de cima |
+| `CLOUDINARY_API_SECRET` | *API Secret* do Cloudinary | Junto com o de cima |
 | `HF_TOKEN` | Token de leitura (**Read**) do Hugging Face | Não. Sem ele, o provador com IA funciona com uma cota diária menor |
+
+Para criar a chave do Cloudinary: no painel, abra **Settings > API Keys**, clique em
+**Generate New API Key**, dê o nome **ClosetMe**, escolha o papel **Master Admin** e o uso
+**Standard Development**. O *Cloud name* aparece na mesma tela. A foto passa pelo Cloudinary só
+durante o ajuste e é apagada logo em seguida.
 
 Para criar o token do Hugging Face: entre em **huggingface.co/settings/tokens**, clique em
 **Create new token**, escolha o tipo **Read** e copie o valor (começa com `hf_`).
@@ -213,6 +222,7 @@ Para quem desenvolve: `npm test` roda os testes automatizados (veja o [README](.
 | No SQL Editor aparece "already exists" | Aquele arquivo já tinha sido rodado. Pule para o próximo. |
 | A foto da peça não é analisada | Confira o segredo `GEMINI_API_KEY` e se a função `analyze-garment` foi publicada. |
 | O fundo da foto não é removido | Confira o segredo `POOF_API_KEY` e a função `remove-garment-background`. |
+| A foto fica sem ajuste de luz | Confira os três segredos `CLOUDINARY_*` e publique de novo a função `remove-garment-background`. |
 | O provador com IA dá erro | Confira se a função `virtual-try-on` foi publicada. O serviço do Hugging Face é gratuito e às vezes fica ocupado: tente de novo depois. |
 | O celular não abre o app pelo QR code | Celular e computador precisam estar na mesma rede Wi-Fi. Se não der, rode `npx expo start --tunnel`. |
 | `npx supabase link` dá erro de permissão | O login foi feito com outra conta. Gere o token na conta dona do projeto e rode `npx supabase login` de novo. |

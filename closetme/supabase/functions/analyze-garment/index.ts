@@ -1,4 +1,5 @@
-// Identifica nome, categoria, cor, estilos e estação de uma peça a partir da foto (Gemini).
+// Identifica nome, categoria, cor, estilos e estação de uma peça a partir da foto (Gemini),
+// e quantos graus girar a foto para a peça ficar em pé.
 // Responde { result: {...} } ou { result: null } quando a IA não conseguir analisar;
 // nesse caso o app segue com o preenchimento manual.
 import {
@@ -17,6 +18,8 @@ const COLORS = [
 ];
 const STYLES = ["casual", "elegant", "sporty", "minimalist", "creative"];
 const SEASONS = ["summer", "winter", "mid_season", "all_year"];
+/** Giro no sentido horário que deixa a peça em pé. */
+const ROTATIONS = ["0", "90", "180", "270"];
 const GEMINI_MODELS = [
   "gemini-3.5-flash-lite",
   "gemini-3.6-flash",
@@ -46,7 +49,12 @@ serve(async (req) => {
             text:
               "Analise esta peça de roupa, calçado ou acessório e retorne os atributos: " +
               'nome em português (curto e descritivo, ex: "Saia rosa floral") e os códigos ' +
-              "exatos do schema para categoria, cor predominante, estilos (1 ou 2) e estação.",
+              "exatos do schema para categoria, cor predominante, estilos (1 ou 2) e estação. " +
+              "A foto pode ter sido tirada com a peça no chão e o celular em qualquer posição. " +
+              "Em rotation, diga quantos graus girar a foto no sentido horário para a peça " +
+              "ficar em pé, como vestida por alguém de pé: gola ou alças para cima nas peças " +
+              "de cima e inteiras, cintura para cima nas de baixo, sola para baixo nos calçados. " +
+              'Se já estiver em pé, ou se não der para saber (ex.: cinto, bolsa), responda "0".',
           },
         ],
       },
@@ -61,8 +69,9 @@ serve(async (req) => {
           color: { type: "STRING", enum: COLORS },
           styles: { type: "ARRAY", items: { type: "STRING", enum: STYLES } },
           season: { type: "STRING", enum: SEASONS },
+          rotation: { type: "STRING", enum: ROTATIONS },
         },
-        required: ["name", "category", "color", "styles", "season"],
+        required: ["name", "category", "color", "styles", "season", "rotation"],
       },
     },
   });
@@ -120,6 +129,10 @@ serve(async (req) => {
           color: parsed.color,
           styles,
           season: parsed.season,
+          // Giro desconhecido vira 0: melhor não girar do que girar errado.
+          rotation: ROTATIONS.includes(String(parsed.rotation))
+            ? Number(parsed.rotation)
+            : 0,
         },
       });
     } catch (err) {

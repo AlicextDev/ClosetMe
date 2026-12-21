@@ -5,6 +5,7 @@ import type {
   GarmentSeason,
   GarmentStyle,
 } from "@/types";
+import { normalizeRotation, type PhotoRotation } from "../utils/photoRotation";
 
 export interface DetectedGarmentAttributes {
   name: string;
@@ -12,6 +13,8 @@ export interface DetectedGarmentAttributes {
   color: GarmentColor;
   styles: GarmentStyle[];
   season: GarmentSeason;
+  /** Giro (sentido horário) que deixa a peça em pé. */
+  rotation: PhotoRotation;
 }
 
 export interface ImagePayload {
@@ -35,5 +38,7 @@ export async function identifyGarmentFromImage(
     console.warn("[ClosetMe] Falha ao analisar a peça com IA:", error);
     return null;
   }
-  return data?.result ?? null;
+  const result = data?.result;
+  if (!result) return null;
+  return { ...result, rotation: normalizeRotation(result.rotation) };
 }

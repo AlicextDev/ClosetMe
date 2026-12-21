@@ -67,6 +67,8 @@ Na parte de baixo da tela ficam três abas:
 2. Toque em **Câmera** para fotografar a peça ou em **Galeria** para escolher uma foto já tirada.
 3. Aguarde alguns segundos. O app:
    - tira o fundo da foto, deixando só a peça;
+   - ajusta brilho, contraste e nitidez;
+   - deixa a peça em pé, mesmo que a foto tenha sido tirada de lado ou de cabeça para baixo;
    - sugere **categoria**, **cor**, **estilo** e **estação**.
 4. Confira as informações e corrija o que precisar:
    - **Nome da peça**: por exemplo, "Camiseta básica".
@@ -77,8 +79,12 @@ Na parte de baixo da tela ficam três abas:
    - **Estação**: Verão, Inverno, Meia-estação ou Todo ano.
 5. Toque em **Salvar peça**.
 
-> **Dica:** fotografe a peça esticada, sobre uma superfície lisa e com boa luz. Quanto mais
-> clara a foto, melhor a análise automática e o resultado no provador.
+> **Dica:** fotografe a peça esticada, sobre uma superfície lisa e com boa luz, e enquadre a peça
+> inteira: a foto não é recortada. O ajuste automático melhora fotos um pouco escuras, mas
+> sombras fortes continuam aparecendo. Quanto mais clara a foto, melhor a análise automática.
+>
+> A peça em pé vale para fotos novas. Para corrigir uma peça já cadastrada, abra a peça, toque
+> no **lápis** e escolha a foto de novo.
 
 Se a análise automática não funcionar, o app avisa, e você pode preencher os campos à mão.
 

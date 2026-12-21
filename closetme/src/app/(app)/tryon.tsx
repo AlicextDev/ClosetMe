@@ -96,6 +96,7 @@ export default function TryOnScreen() {
 
   async function handlePhoto(source: "camera" | "gallery") {
     const options = {
+      crop: true,
       aspect: [3, 4] as [number, number],
       subject: "uma foto sua",
     };

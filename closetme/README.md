@@ -38,7 +38,8 @@ após 1 semana sem uso; para reativar, abra o projeto no painel e clique em *Res
 3. **Variáveis do app:** copie `.env.example` para `.env` e preencha com a URL do projeto e a
    *Publishable key* (*Project Settings > API Keys*). O `.env` não vai para o git.
 4. **Segredos das APIs de IA:** em *Edge Functions > Secrets*, cadastre `GEMINI_API_KEY` e
-   `POOF_API_KEY`. Opcional: `HF_TOKEN` (token de leitura gratuito do Hugging Face) aumenta a
+   `POOF_API_KEY`. Opcionais: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` e
+   `CLOUDINARY_API_SECRET` (conta grátis do Cloudinary) melhoram a luz e a nitidez das fotos; `HF_TOKEN` (token de leitura gratuito do Hugging Face) aumenta a
    cota diária do provador virtual com IA; sem ele, o provador funciona com a cota anônima.
 5. **Publique as Edge Functions** com o Supabase CLI (não precisa instalar, roda com `npx`):
 
